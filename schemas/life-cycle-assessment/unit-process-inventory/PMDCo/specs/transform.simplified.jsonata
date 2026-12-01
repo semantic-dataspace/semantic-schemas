@@ -44,6 +44,7 @@
   /* Full QUDT IRIs — must match what the measurement-unit vocabulary service returns
      as option keys so the form vocabulary select can resolve them on load. */
   $uq := "http://qudt.org/vocab/unit/";
+  $du := "https://w3id.org/dsms/unit/";
   $unitSymbol := {
     "kg": $uq&"KiloGM", "g": $uq&"GM", "mg": $uq&"MilliGM", "t": $uq&"TON",
     "kWh": $uq&"KiloW-HR", "MWh": $uq&"MegaW-HR", "MJ": $uq&"MegaJ", "GJ": $uq&"GigaJ",
@@ -58,7 +59,9 @@
     "l/h": $uq&"L-PER-HR", "m3/h": $uq&"M3-PER-HR",
     "kg/m3": $uq&"KiloGM-PER-M3", "kg/m^3": $uq&"KiloGM-PER-M3", "kg/m": $uq&"KiloGM-PER-M",
     "°C": $uq&"DEG_C", "K": $uq&"K", "bar": $uq&"BAR", "MPa": $uq&"MegaPA",
-    "cm²": $uq&"CentiM2", "m³": $uq&"M3", "m³/h": $uq&"M3-PER-HR"
+    "cm²": $uq&"CentiM2", "m³": $uq&"M3", "m³/h": $uq&"M3-PER-HR",
+    "h/a": $uq&"HR-PER-YR", "EUR": $uq&"CCY_EUR", "€": $uq&"CCY_EUR",
+    "d/a": $du&"DAY-PER-YR", "h/d": $du&"HR-PER-DAY", "EUR/a": $du&"CCY_EUR-PER-YR", "€/a": $du&"CCY_EUR-PER-YR"
   };
 
   $map1 := function($value, $table) {

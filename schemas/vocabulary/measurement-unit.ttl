@@ -1,11 +1,13 @@
 @prefix qudt:  <http://qudt.org/schema/qudt/> .
 @prefix unit:  <http://qudt.org/vocab/unit/> .
+@prefix dsmsu: <https://w3id.org/dsms/unit/> .
 @prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
 
 # =============================================================================
 # DSMS measurement unit vocabulary
-# Curated QUDT unit individuals covering all semantic schemas in DSMS.
+# Curated QUDT unit individuals covering all semantic schemas in DSMS,
+# plus a few DSMS units (dsmsu:) where QUDT has no equivalent.
 # Hosted at: schemas/vocabulary/measurement-unit.ttl
 # Vocabulary service namespace: measurement-unit
 # x-vocabulary URL: https://vocabulary.materials-data.space/api/vocabulary/namespaces/measurement-unit/use-cases/base/terms
@@ -26,6 +28,7 @@ unit:MIN            a qudt:Unit ; rdfs:label "Minute (min)"@en .
 unit:HR             a qudt:Unit ; rdfs:label "Hour (h)"@en .
 unit:DAY            a qudt:Unit ; rdfs:label "Day (d)"@en .
 unit:YR             a qudt:Unit ; rdfs:label "Year (a)"@en .
+unit:HR-PER-YR      a qudt:Unit ; rdfs:label "Hour per Year (h/a)"@en .
 
 # ── Temperature rate ──────────────────────────────────────────────────────────
 unit:K-PER-MIN      a qudt:Unit ; rdfs:label "Kelvin per Minute (K/min = °C/min)"@en .
@@ -110,7 +113,15 @@ unit:KiloGM-PER-M3  a qudt:Unit ; rdfs:label "Kilogram per Cubic Metre (kg/m³)"
 unit:L-PER-HR       a qudt:Unit ; rdfs:label "Litre per Hour (l/h)"@en .
 unit:M3-PER-HR      a qudt:Unit ; rdfs:label "Cubic Metre per Hour (m³/h)"@en .
 
+# ── Currency ──────────────────────────────────────────────────────────────────
+unit:CCY_EUR        a qudt:Unit ; rdfs:label "Euro (EUR)"@en .
+
 # ── Count / Dimensionless ─────────────────────────────────────────────────────
 unit:NUM            a qudt:Unit ; rdfs:label "Count / piece (–)"@en .
 unit:PERCENT        a qudt:Unit ; rdfs:label "Percent (%)"@en .
 unit:UNITLESS       a qudt:Unit ; rdfs:label "Dimensionless (–)"@en .
+
+# ── DSMS units — no QUDT equivalent (checked QUDT 3.5) ───────────────────────
+dsmsu:DAY-PER-YR     a qudt:Unit ; rdfs:label "Day per Year (d/a)"@en .
+dsmsu:HR-PER-DAY     a qudt:Unit ; rdfs:label "Hour per Day (h/d)"@en .
+dsmsu:CCY_EUR-PER-YR a qudt:Unit ; rdfs:label "Euro per Year (EUR/a)"@en .
