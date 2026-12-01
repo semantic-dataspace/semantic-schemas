@@ -359,6 +359,8 @@ properties:
         parameter_label:
           title: Name
           type: string
+          x-vocabulary: "https://vocabulary.materials-data.space/api/vocabulary/namespaces/lci-parameter/use-cases/base/terms"
+          x-vocabulary-editable: true
         parameter_category:
           title: Category
           type: string

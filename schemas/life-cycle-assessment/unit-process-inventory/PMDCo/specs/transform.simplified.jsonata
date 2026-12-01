@@ -51,9 +51,11 @@
     "h": "uqudt:HR", "min": "uqudt:MIN", "s": "uqudt:SEC", "d": "uqudt:DAY", "a": "uqudt:YR",
     "piece": "uqudt:NUM", "item": "uqudt:NUM", "pcs": "uqudt:NUM",
     "%": "uqudt:PERCENT",
-    "kg/h": "uqudt:KiloGM-PER-HR", "l/h": "uqudt:L-PER-HR", "m3/h": "uqudt:M3-PER-HR",
+    "kg/h": "uqudt:KiloGM-PER-HR", "kg/d": "uqudt:KiloGM-PER-DAY",
+    "l/h": "uqudt:L-PER-HR", "m3/h": "uqudt:M3-PER-HR",
     "kg/m3": "uqudt:KiloGM-PER-M3", "kg/m^3": "uqudt:KiloGM-PER-M3", "kg/m": "uqudt:KiloGM-PER-M",
-    "°C": "uqudt:DEG_C", "K": "uqudt:K", "bar": "uqudt:BAR", "MPa": "uqudt:MegaPA"
+    "°C": "uqudt:DEG_C", "K": "uqudt:K", "bar": "uqudt:BAR", "MPa": "uqudt:MegaPA",
+    "cm²": "uqudt:CentiM2", "cm^2": "uqudt:CentiM2", "m³": "uqudt:M3", "m³/h": "uqudt:M3-PER-HR"
   };
 
   $map1 := function($value, $table) {

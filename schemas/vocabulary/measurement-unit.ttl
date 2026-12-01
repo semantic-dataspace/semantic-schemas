@@ -24,6 +24,8 @@ unit:RAD            a qudt:Unit ; rdfs:label "Radian (rad)"@en .
 unit:SEC            a qudt:Unit ; rdfs:label "Second (s)"@en .
 unit:MIN            a qudt:Unit ; rdfs:label "Minute (min)"@en .
 unit:HR             a qudt:Unit ; rdfs:label "Hour (h)"@en .
+unit:DAY            a qudt:Unit ; rdfs:label "Day (d)"@en .
+unit:YR             a qudt:Unit ; rdfs:label "Year (a)"@en .
 
 # ── Temperature rate ──────────────────────────────────────────────────────────
 unit:K-PER-MIN      a qudt:Unit ; rdfs:label "Kelvin per Minute (K/min = °C/min)"@en .
@@ -88,7 +90,10 @@ unit:REV-PER-MIN    a qudt:Unit ; rdfs:label "Revolution per Minute (rpm)"@en .
 unit:MicroJ         a qudt:Unit ; rdfs:label "Microjoule (µJ)"@en .
 unit:J              a qudt:Unit ; rdfs:label "Joule (J)"@en .
 unit:KiloJ          a qudt:Unit ; rdfs:label "Kilojoule (kJ)"@en .
+unit:MegaJ          a qudt:Unit ; rdfs:label "Megajoule (MJ)"@en .
+unit:GigaJ          a qudt:Unit ; rdfs:label "Gigajoule (GJ)"@en .
 unit:KiloW-HR       a qudt:Unit ; rdfs:label "Kilowatt-hour (kWh)"@en .
+unit:MegaW-HR       a qudt:Unit ; rdfs:label "Megawatt-hour (MWh)"@en .
 
 # ── Electrical ────────────────────────────────────────────────────────────────
 unit:MilliA         a qudt:Unit ; rdfs:label "Milliampere (mA)"@en .
@@ -97,6 +102,15 @@ unit:V              a qudt:Unit ; rdfs:label "Volt (V)"@en .
 unit:KiloV          a qudt:Unit ; rdfs:label "Kilovolt (kV)"@en .
 unit:OHM            a qudt:Unit ; rdfs:label "Ohm (Ω)"@en .
 
-# ── Ratio / Dimensionless ─────────────────────────────────────────────────────
+# ── Mass flow / throughput ────────────────────────────────────────────────────
+unit:KiloGM-PER-HR  a qudt:Unit ; rdfs:label "Kilogram per Hour (kg/h)"@en .
+unit:KiloGM-PER-DAY a qudt:Unit ; rdfs:label "Kilogram per Day (kg/d)"@en .
+unit:KiloGM-PER-M   a qudt:Unit ; rdfs:label "Kilogram per Metre (kg/m)"@en .
+unit:KiloGM-PER-M3  a qudt:Unit ; rdfs:label "Kilogram per Cubic Metre (kg/m³)"@en .
+unit:L-PER-HR       a qudt:Unit ; rdfs:label "Litre per Hour (l/h)"@en .
+unit:M3-PER-HR      a qudt:Unit ; rdfs:label "Cubic Metre per Hour (m³/h)"@en .
+
+# ── Count / Dimensionless ─────────────────────────────────────────────────────
+unit:NUM            a qudt:Unit ; rdfs:label "Count / piece (–)"@en .
 unit:PERCENT        a qudt:Unit ; rdfs:label "Percent (%)"@en .
 unit:UNITLESS       a qudt:Unit ; rdfs:label "Dimensionless (–)"@en .
