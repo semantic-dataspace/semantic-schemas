@@ -41,21 +41,24 @@
     "restricted":   "accr:RESTRICTED",
     "confidential": "accr:NON_PUBLIC"
   };
+  /* Full QUDT IRIs — must match what the measurement-unit vocabulary service returns
+     as option keys so the form vocabulary select can resolve them on load. */
+  $uq := "http://qudt.org/vocab/unit/";
   $unitSymbol := {
-    "kg": "uqudt:KiloGM", "g": "uqudt:GM", "mg": "uqudt:MilliGM", "t": "uqudt:TON",
-    "kWh": "uqudt:KiloW-HR", "MWh": "uqudt:MegaW-HR", "MJ": "uqudt:MegaJ", "GJ": "uqudt:GigaJ",
-    "kJ": "uqudt:KiloJ", "J": "uqudt:J",
-    "m3": "uqudt:M3", "m^3": "uqudt:M3", "l": "uqudt:L", "L": "uqudt:L", "ml": "uqudt:MilliL",
-    "m2": "uqudt:M2", "m^2": "uqudt:M2", "m²": "uqudt:M2", "cm2": "uqudt:CentiM2", "cm^2": "uqudt:CentiM2",
-    "m": "uqudt:M", "cm": "uqudt:CentiM", "mm": "uqudt:MilliM",
-    "h": "uqudt:HR", "min": "uqudt:MIN", "s": "uqudt:SEC", "d": "uqudt:DAY", "a": "uqudt:YR",
-    "piece": "uqudt:NUM", "item": "uqudt:NUM", "pcs": "uqudt:NUM",
-    "%": "uqudt:PERCENT",
-    "kg/h": "uqudt:KiloGM-PER-HR", "kg/d": "uqudt:KiloGM-PER-DAY",
-    "l/h": "uqudt:L-PER-HR", "m3/h": "uqudt:M3-PER-HR",
-    "kg/m3": "uqudt:KiloGM-PER-M3", "kg/m^3": "uqudt:KiloGM-PER-M3", "kg/m": "uqudt:KiloGM-PER-M",
-    "°C": "uqudt:DEG_C", "K": "uqudt:K", "bar": "uqudt:BAR", "MPa": "uqudt:MegaPA",
-    "cm²": "uqudt:CentiM2", "m³": "uqudt:M3", "m³/h": "uqudt:M3-PER-HR"
+    "kg": $uq&"KiloGM", "g": $uq&"GM", "mg": $uq&"MilliGM", "t": $uq&"TON",
+    "kWh": $uq&"KiloW-HR", "MWh": $uq&"MegaW-HR", "MJ": $uq&"MegaJ", "GJ": $uq&"GigaJ",
+    "kJ": $uq&"KiloJ", "J": $uq&"J",
+    "m3": $uq&"M3", "m^3": $uq&"M3", "l": $uq&"L", "L": $uq&"L", "ml": $uq&"MilliL",
+    "m2": $uq&"M2", "m^2": $uq&"M2", "m²": $uq&"M2", "cm2": $uq&"CentiM2", "cm^2": $uq&"CentiM2",
+    "m": $uq&"M", "cm": $uq&"CentiM", "mm": $uq&"MilliM",
+    "h": $uq&"HR", "min": $uq&"MIN", "s": $uq&"SEC", "d": $uq&"DAY", "a": $uq&"YR",
+    "piece": $uq&"NUM", "item": $uq&"NUM", "pcs": $uq&"NUM",
+    "%": $uq&"PERCENT",
+    "kg/h": $uq&"KiloGM-PER-HR", "kg/d": $uq&"KiloGM-PER-DAY",
+    "l/h": $uq&"L-PER-HR", "m3/h": $uq&"M3-PER-HR",
+    "kg/m3": $uq&"KiloGM-PER-M3", "kg/m^3": $uq&"KiloGM-PER-M3", "kg/m": $uq&"KiloGM-PER-M",
+    "°C": $uq&"DEG_C", "K": $uq&"K", "bar": $uq&"BAR", "MPa": $uq&"MegaPA",
+    "cm²": $uq&"CentiM2", "m³": $uq&"M3", "m³/h": $uq&"M3-PER-HR"
   };
 
   $map1 := function($value, $table) {
