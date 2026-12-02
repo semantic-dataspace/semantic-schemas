@@ -36,6 +36,11 @@
       "format": "uri",
       "description": "Inventory delivering the functional unit; must be one of `inventories`."
     },
+    "route": {
+      "type": "string",
+      "format": "uri",
+      "description": "IRI of the workflow KItem (process route) whose ordered steps the inventories describe."
+    },
     "functional_unit": {
       "type": "string"
     },
@@ -56,7 +61,8 @@
           "examples": [
             "kg",
             "piece",
-            "uqudt:KiloGM"
+            "Kilogram (kg)",
+            "http://qudt.org/vocab/unit/KiloGM"
           ]
         }
       }

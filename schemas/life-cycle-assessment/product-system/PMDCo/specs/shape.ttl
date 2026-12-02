@@ -53,6 +53,10 @@ shape:product_system
         sh:message "A product system must have exactly one reference process." ;
     ] ;
     sh:property [
+        sh:path uplci:hasRoute ; sh:nodeKind sh:IRI ; sh:maxCount 1 ;
+        sh:message "A product system can name at most one process route (workflow)." ;
+    ] ;
+    sh:property [
         sh:path qudt:value ; sh:datatype xsd:double ; sh:maxCount 1 ;
         sh:message "Reference amount must be a single number." ;
     ] ;

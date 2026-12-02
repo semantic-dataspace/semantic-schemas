@@ -7,6 +7,7 @@
 #     rdfs:label / rdfs:comment ─────────── name / description
 #     dcterms:hasPart ─────────────────────► UnitProcessInventory KItems   [1..N]
 #     uplci:hasReferenceProcess ───────────► UnitProcessInventory KItem    [1]   (delivers the functional unit)
+#     uplci:hasRoute ──────────────────────► workflow KItem (process route)  [0..1]
 #     uplci:functionalUnit ─────────────── "1 kg ground NdFeB small magnets, ready for use"
 #     qudt:value / qudt:hasUnit ────────── reference amount + QUDT unit (e.g. 1 kg)
 #     uplci:usesBackgroundDatabase ────────► uplci:Ecoinvent_3_8_Consequential | …
@@ -16,6 +17,11 @@
 #     `uplci:hasProvider` links between the exchanges of its member inventories;
 #     tools (e.g. the MPPM exporter) derive start/end processes and link lists
 #     from it with SPARQL.  Storing links once avoids contradictory duplicates.
+#   - `route` names the process route (workflow KItem with ordered
+#     manufacturing-process steps).  Each member inventory describes one or more
+#     route steps (obo:IAO_0000136), so the inventory order follows the step
+#     order, and importers set "supplied by" from it.  The route is the source of
+#     the order; hasProvider is the LCA-side copy MPPM reads.
 #   - The same inventory can be part of many product systems (route variants,
 #     scenario comparisons); inventories are therefore linked, not embedded.
 #   - Reference amount/unit are flat fields: the form backend always restores the
@@ -50,6 +56,9 @@
     "@container": "@set"
   reference_process:
     "@id": "uplci:hasReferenceProcess"
+    "@type": "@id"
+  route:
+    "@id": "uplci:hasRoute"
     "@type": "@id"
   functional_unit:
     "@id": "uplci:functionalUnit"
@@ -131,6 +140,16 @@ properties:
     format: kitem
     x-kitem:
       ktypeIds: [unit-process-inventory]
+
+  route:
+    title: Process Route
+    description: >-
+      Workflow KItem whose ordered steps define the process route this product
+      system models. Each inventory describes one or more of its steps.
+    type: string
+    format: kitem
+    x-kitem:
+      ktypeIds: [workflow]
 
   functional_unit:
     title: Functional Unit

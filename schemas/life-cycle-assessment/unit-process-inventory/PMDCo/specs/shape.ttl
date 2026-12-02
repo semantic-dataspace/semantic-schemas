@@ -6,7 +6,7 @@
 #      - inputs / outputs are exchange nodes (not literals); at least one output
 #      - exactly one reference flow, and it is a product / by-product output
 #      - input exchanges carry input categories, output exchanges output categories
-#      - WARNING if the inventory is not linked to the process it describes
+#      - WARNING if the inventory is not linked to the process step(s) it describes
 #   2. Exchange
 #      - material KItem or name, category, exactly one value and one QUDT unit
 #      - unit plausible for the category (energy → energy units, material → mass/volume/count …)
@@ -72,9 +72,9 @@ shape:unit_process_inventory
     ] ;
     sh:property [
         sh:path obo:IAO_0000136 ;
-        sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ; sh:minCount 1 ;
         sh:severity sh:Warning ;
-        sh:message "The inventory should be linked to the manufacturing process it describes." ;
+        sh:message "The inventory should be linked to the manufacturing process step(s) it describes." ;
     ] ;
     sh:property [
         sh:path uplci:hasInput ;

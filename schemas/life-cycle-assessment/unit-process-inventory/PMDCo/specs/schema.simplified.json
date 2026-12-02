@@ -37,9 +37,11 @@
       "type": "string"
     },
     "process": {
-      "type": "string",
-      "format": "uri",
-      "description": "IRI of the manufacturing-process KItem this inventory is about."
+      "description": "IRI(s) of the manufacturing-process KItem(s) this inventory is about, usually process route steps. One IRI or a list when the inventory covers several steps.",
+      "oneOf": [
+        { "type": "string", "format": "uri" },
+        { "type": "array", "items": { "type": "string", "format": "uri" }, "minItems": 1, "uniqueItems": true }
+      ]
     },
     "geography": {
       "type": "string",

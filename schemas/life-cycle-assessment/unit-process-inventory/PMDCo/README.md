@@ -28,7 +28,7 @@ calculated or estimated, so they are modelled as data items, while the physical
 process and materials remain PMDCo entities in their own KItems.
 
 ```text
-UnitProcessInventory ──is about──► ManufacturingProcess KItem
+UnitProcessInventory ──is about──► ManufacturingProcess KItem(s) (process route step(s))
    ├─ name, description, location code, date of compilation, access rights, data owner
    ├─ inputs[]  ──► Exchange: material KItem (or name) · category · value · unit · description · reference · supplied by
    ├─ outputs[] ──► Exchange: material KItem (or name) · category · reference flow ✓ · value · unit · description · reference
@@ -42,6 +42,15 @@ flows (electricity, heat …) use a name instead.
 DSMS needs (process, "supplied by" for the chain, data owner) and access rights.
 Process chains follow from the "supplied by" links between inventories.
 
+**Inventories and process routes:** each inventory points to the route step(s)
+it describes (`process`, `obo:IAO_0000136`). The route itself is a `workflow`
+KItem whose ordered steps are `manufacturing-process` KItems linked by
+`preceded_by`. One Excel sheet can cover several steps (Demo 3 "Pressing and
+Alignment" → magnetic alignment + pressing); a step can have no inventory
+(Demo 3 decoating). The product system names the route (`route`), so the order
+of its inventories follows the order of the route steps, and "supplied by"
+must agree with it.
+
 ## Input fields
 
 Copy [`docs/example.input.json`](docs/example.input.json) (Demo 3 sintering and
@@ -50,7 +59,7 @@ annealing step). Field reference: [`specs/schema.simplified.json`](specs/schema.
 | Field | Meaning |
 |---|---|
 | `inventory_name`, `description` | Name and scope of the dataset |
-| `process` | IRI of the manufacturing-process KItem described |
+| `process` | IRI of the manufacturing-process KItem described, or a list of IRIs when the inventory covers several route steps |
 | `geography` | ISO country code (DE) or ecoinvent region (GLO, RoW, RER, RNA, RLA, RAS, RAF, RME); the form offers a searchable list |
 | `date_compiled` | Dataset version date |
 | `access_rights` | `public` · `restricted` · `confidential` |

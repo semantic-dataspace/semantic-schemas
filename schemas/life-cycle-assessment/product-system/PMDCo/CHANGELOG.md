@@ -11,6 +11,14 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ## [0.1.0] - 2026-11-13
 
+### Changed (draft, 2026-12-02)
+
+- New optional `route` (`uplci:hasRoute`) → workflow KItem of the process
+  route. Inventory order and "supplied by" links follow the route step order.
+- Reference unit symbols map to full QUDT IRIs (the SDK resolves vocabulary
+  values by full IRI or label, not by CURIE).
+- README field table matches the minimal profile.
+
 ### Added
 
 - Initial draft, modelled on the ORCHESTER Demo 3 LCI data (LCI template 2023,

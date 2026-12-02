@@ -26,7 +26,8 @@
     },
     "describes_process": {
       "@id": "obo:IAO_0000136",
-      "@type": "@id"
+      "@type": "@id",
+      "@container": "@set"
     },
     "geography": {
       "@id": "uplci:geography"
@@ -160,15 +161,20 @@
       "format": "textarea"
     },
     "describes_process": {
-      "title": "Process",
-      "description": "The manufacturing process this inventory is about.",
-      "type": "string",
+      "title": "Process Step(s)",
+      "description": "The manufacturing process step(s) this inventory is about, usually steps of a process route. One inventory can cover several steps, e.g. a \"Pressing and Alignment\" sheet covers magnetic alignment and pressing.",
+      "type": "array",
       "format": "kitem",
       "x-kitem": {
         "ktypeIds": [
           "manufacturing-process"
         ]
-      }
+      },
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "uniqueItems": true
     },
     "geography": {
       "title": "Location (Country / Region Code)",

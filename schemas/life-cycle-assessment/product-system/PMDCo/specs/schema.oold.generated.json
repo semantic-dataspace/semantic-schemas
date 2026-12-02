@@ -29,6 +29,10 @@
       "@id": "uplci:hasReferenceProcess",
       "@type": "@id"
     },
+    "route": {
+      "@id": "uplci:hasRoute",
+      "@type": "@id"
+    },
     "functional_unit": {
       "@id": "uplci:functionalUnit"
     },
@@ -130,6 +134,17 @@
       "x-kitem": {
         "ktypeIds": [
           "unit-process-inventory"
+        ]
+      }
+    },
+    "route": {
+      "title": "Process Route",
+      "description": "Workflow KItem whose ordered steps define the process route this product system models. Each inventory describes one or more of its steps.",
+      "type": "string",
+      "format": "kitem",
+      "x-kitem": {
+        "ktypeIds": [
+          "workflow"
         ]
       }
     },

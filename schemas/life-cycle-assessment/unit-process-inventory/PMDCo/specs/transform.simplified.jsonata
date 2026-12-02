@@ -107,7 +107,7 @@
     "id":                    $inventoryId,
     "label":                 inventory_name,
     "description":           description,
-    "describes_process":     process,
+    "describes_process":     $exists(process) ? $append([], process) : undefined,
     "geography":             geography,
     "date_compiled":         date_compiled,
     "access_rights":         $map1(access_rights, $accessRights),
