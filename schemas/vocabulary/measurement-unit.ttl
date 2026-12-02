@@ -105,11 +105,17 @@ unit:V              a qudt:Unit ; rdfs:label "Volt (V)"@en .
 unit:KiloV          a qudt:Unit ; rdfs:label "Kilovolt (kV)"@en .
 unit:OHM            a qudt:Unit ; rdfs:label "Ohm (Ω)"@en .
 
+# ── Magnetic ──────────────────────────────────────────────────────────────────
+unit:T              a qudt:Unit ; rdfs:label "Tesla (T)"@en .
+unit:KiloA-PER-M    a qudt:Unit ; rdfs:label "Kiloampere per Metre (kA/m)"@en .
+unit:J-PER-M3       a qudt:Unit ; rdfs:label "Joule per Cubic Metre (J/m³)"@en .
+
 # ── Mass flow / throughput ────────────────────────────────────────────────────
 unit:KiloGM-PER-HR  a qudt:Unit ; rdfs:label "Kilogram per Hour (kg/h)"@en .
 unit:KiloGM-PER-DAY a qudt:Unit ; rdfs:label "Kilogram per Day (kg/d)"@en .
 unit:KiloGM-PER-M   a qudt:Unit ; rdfs:label "Kilogram per Metre (kg/m)"@en .
 unit:KiloGM-PER-M3  a qudt:Unit ; rdfs:label "Kilogram per Cubic Metre (kg/m³)"@en .
+unit:GM-PER-CentiM3 a qudt:Unit ; rdfs:label "Gram per Cubic Centimetre (g/cm³)"@en .
 unit:L-PER-HR       a qudt:Unit ; rdfs:label "Litre per Hour (l/h)"@en .
 unit:M3-PER-HR      a qudt:Unit ; rdfs:label "Cubic Metre per Hour (m³/h)"@en .
 

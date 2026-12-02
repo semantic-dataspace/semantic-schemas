@@ -17,6 +17,8 @@
 
 # DSMS DSC result class namespace (authoritative: dsc-heat-flow-measurement.ttl)
 @prefix dsmdsc: <https://w3id.org/dsms/DSCMeasurement/> .
+# DSMS characterization namespace (authoritative: vocabularies/dsms-characterization.ttl)
+@prefix dchar:  <https://w3id.org/dsms/characterization#> .
 
 
 # =============================================================================
@@ -36,6 +38,7 @@
 #   4. Hardness               — PMDCo IRIs (commented; verify before activating)
 #   5. Microstructure         — PMDCo IRIs (commented; verify before activating)
 #   6. Fatigue / DSC / TGA    — EMMO IRIs  (commented; IRIs TBD)
+#   8. Permanent magnets, density, particle size — dchar: IRIs (DSMS terms)
 # =============================================================================
 
 # =============================================================================
@@ -422,3 +425,21 @@ dsmdsc:SpecificHeatCapacity       a owl:Class ; rdfs:label "Specific Heat Capaci
 
 # emmo:EMMO_XXXXXXXX  a owl:Class ; rdfs:label "Fatigue Life (Nf)"@en .
 # emmo:EMMO_XXXXXXXX  a owl:Class ; rdfs:label "Stress Amplitude"@en .
+
+# =============================================================================
+# 8. PERMANENT MAGNETS, DENSITY, PARTICLE SIZE — dchar: namespace
+#    Classes defined in vocabularies/dsms-characterization.ttl. Copied here so
+#    the characterization-result vocabulary service exposes them in dropdowns.
+#    Used by the ORCHESTER magnet recycling data (hysteresisgraph, Archimedes
+#    balance, laser diffraction).
+# =============================================================================
+
+dchar:Remanence             a owl:Class ; rdfs:label "Remanence Br"@en .
+dchar:NormalCoercivity      a owl:Class ; rdfs:label "Normal Coercivity HcB"@en .
+dchar:IntrinsicCoercivity   a owl:Class ; rdfs:label "Intrinsic Coercivity HcJ"@en .
+dchar:MaximumEnergyProduct  a owl:Class ; rdfs:label "Maximum Energy Product (BH)max"@en .
+dchar:Squareness            a owl:Class ; rdfs:label "Squareness SQ"@en .
+dchar:Density               a owl:Class ; rdfs:label "Density"@en .
+dchar:ParticleSizeD10       a owl:Class ; rdfs:label "Particle Size D10"@en .
+dchar:ParticleSizeD50       a owl:Class ; rdfs:label "Particle Size D50"@en .
+dchar:ParticleSizeD90       a owl:Class ; rdfs:label "Particle Size D90"@en .
