@@ -11,6 +11,12 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ## [0.1.0] - 2026-11-13
 
+### Changed (draft, 2026-12-02)
+
+- `geography` accepts only ISO 3166-1 alpha-2 country codes and ecoinvent
+  regions (GLO, RoW, RER, RNA, RLA, RAS, RAF, RME). The form shows a searchable
+  list; the SHACL shape and simplified schema check the code format.
+
 ### Added
 
 - Initial draft, modelled on the ORCHESTER Demo 3 LCI data (LCI template 2023,

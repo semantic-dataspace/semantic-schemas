@@ -51,7 +51,7 @@ annealing step). Field reference: [`specs/schema.simplified.json`](specs/schema.
 |---|---|
 | `inventory_name`, `description` | Name and scope of the dataset |
 | `process` | IRI of the manufacturing-process KItem described |
-| `geography` | Location code (DE, RER, GLO) |
+| `geography` | ISO country code (DE) or ecoinvent region (GLO, RoW, RER, RNA, RLA, RAS, RAF, RME); the form offers a searchable list |
 | `date_compiled` | Dataset version date |
 | `access_rights` | `public` · `restricted` · `confidential` |
 | `data_owner` | Organisation IRI |

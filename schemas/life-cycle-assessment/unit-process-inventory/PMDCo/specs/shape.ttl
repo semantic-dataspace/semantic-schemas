@@ -51,8 +51,9 @@ shape:unit_process_inventory
     ] ;
     sh:property [
         sh:path uplci:geography ;
-        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 2 ;
-        sh:message "An inventory must state its location code (e.g. DE)." ;
+        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:pattern "^([A-Z]{2}|GLO|RoW|RER|RNA|RLA|RAS|RAF|RME)$" ;
+        sh:message "Location must be an ISO country code (DE) or an ecoinvent region (GLO, RoW, RER, RNA, RLA, RAS, RAF, RME)." ;
     ] ;
     sh:property [
         sh:path dcterms:accessRights ;
