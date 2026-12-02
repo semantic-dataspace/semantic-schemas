@@ -11,6 +11,15 @@ The schema IRI encodes the minor version: `…/generic/PMDCo/#v<MAJOR>.<MINOR>.0
 
 ---
 
+## [Unreleased] - 2026-12-02
+
+### Changed
+
+- `has_specified_output` / `outputs` also accept `chemical-composition` KItems
+  (e.g. ICP-OES or LECO analysis producing a composition).
+- Simplified `results[].type_iri` (optional): explicit quality type IRI; `name`
+  stays the readable label. Same pattern as `conditions[].type_iri`.
+
 ## [0.4.0] - 2026-10-14
 
 ### Added

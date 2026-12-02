@@ -71,7 +71,11 @@
     ? $merge([$withOutputs, {"preceded_by": preceded_by}])
     : $withOutputs;
 
+  $withDevice := $exists(device)
+    ? $merge([$withPreceded, {"device": device}])
+    : $withPreceded;
+
   $exists($attrs)
-    ? $merge([$withPreceded, {"has_process_attribute": $attrs}])
-    : $withPreceded
+    ? $merge([$withDevice, {"has_process_attribute": $attrs}])
+    : $withDevice
 )

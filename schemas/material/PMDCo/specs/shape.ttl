@@ -16,6 +16,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix dsms:    <https://w3id.org/dsms/material#> .
 @prefix pmd:     <https://w3id.org/pmd/co/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema:  <https://schema.org/> .
@@ -73,6 +74,35 @@ shape:material
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:message "Heat treatment description must be a single string when present." ;
+    ] ;
+    sh:property [
+        sh:path dsms:hasMaterialForm ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "Material form must be a single string when present." ;
+    ] ;
+    sh:property [
+        sh:path dsms:hasQuantity ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "Quantity must be a single string when present." ;
+    ] ;
+    sh:property [
+        sh:path dsms:hasOrigin ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "Origin must be a single string when present." ;
+    ] ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "Material type (prov:specializationOf) must be a single material IRI when present." ;
+    ] ;
+    sh:property [
+        sh:path prov:wasDerivedFrom ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Derived from (prov:wasDerivedFrom) must reference material IRIs, not text." ;
     ] ;
     sh:property [
         sh:path rdfs:comment ;

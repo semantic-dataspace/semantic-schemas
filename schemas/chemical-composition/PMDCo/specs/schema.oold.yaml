@@ -49,6 +49,8 @@
   iao: "http://purl.obolibrary.org/obo/IAO_"
   uo: "http://purl.obolibrary.org/obo/UO_"
   pmdco: "https://w3id.org/pmd/co/"
+  # DSMS element portions for elements PMDCo 3.x does not define yet (Pr, Gd, Tb, Dy, Ho)
+  dsmsmat: "https://w3id.org/dsms/material#"
   uqudt: "http://qudt.org/vocab/unit/"
   # Instance IRI base (deployment-specific; override when serialising to RDF).
   # See docs/schema-format.md § "Instance IRI base"
@@ -230,7 +232,9 @@ properties:
                   title: Chemical Element
                   description: The chemical element this fraction refers to
                   type: string
-                  # Only elements with confirmed PMDCo PortionOf* IRIs are listed.
+                  # Elements with confirmed PMDCo PortionOf* IRIs, plus DSMS terms
+                  # (dsmsmat:, subclasses of pmdco:PMD_0020140) for rare earths
+                  # that PMDCo 3.x lacks.
                   # Source: https://materialdigital.github.io/core-ontology/
                   enum:
                     - pmdco:PMD_0020083  # H   (1)   Hydrogen
@@ -288,8 +292,13 @@ properties:
                     - pmdco:PMD_0020043  # Ba  (56)  Barium
                     - pmdco:PMD_0025015  # La  (57)  Lanthanum
                     - pmdco:PMD_0020058  # Ce  (58)  Cerium
+                    - dsmsmat:PortionOfPraseodymium  # Pr  (59)  Praseodymium (DSMS term)
                     - pmdco:PMD_0020082  # Nd  (60)  Neodymium
                     - pmdco:PMD_0020077  # Sm  (62)  Samarium
+                    - dsmsmat:PortionOfGadolinium  # Gd  (64)  Gadolinium (DSMS term)
+                    - dsmsmat:PortionOfTerbium  # Tb  (65)  Terbium (DSMS term)
+                    - dsmsmat:PortionOfDysprosium  # Dy  (66)  Dysprosium (DSMS term)
+                    - dsmsmat:PortionOfHolmium  # Ho  (67)  Holmium (DSMS term)
                     - pmdco:PMD_0020033  # Er  (68)  Erbium
                     - pmdco:PMD_0020089  # Hf  (72)  Hafnium
                     - pmdco:PMD_0020044  # Ta  (73)  Tantalum
@@ -362,8 +371,13 @@ properties:
                       - Barium (Ba)
                       - Lanthanum (La)
                       - Cerium (Ce)
+                      - Praseodymium (Pr)
                       - Neodymium (Nd)
                       - Samarium (Sm)
+                      - Gadolinium (Gd)
+                      - Terbium (Tb)
+                      - Dysprosium (Dy)
+                      - Holmium (Ho)
                       - Erbium (Er)
                       - Hafnium (Hf)
                       - Tantalum (Ta)

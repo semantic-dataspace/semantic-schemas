@@ -35,6 +35,11 @@ Material  (pmdco:PMD_0000000)
 | `batch_lot` | `dcterms:identifier` | Supplier batch/lot number |
 | `supplier` | `schema:provider` | Supplier name |
 | `heat_treatment` | `dsms:hasHeatTreatmentDescription` | Thermal processing history |
+| `material_form` | `dsms:hasMaterialForm` | e.g. powder, sintered blocks, green compact |
+| `quantity` | `dsms:hasQuantity` | Amount as stated by the source (text: `250 kg`, `several 100 kg`) |
+| `origin` | `dsms:hasOrigin` | EoL product or site the material comes from |
+| `material_type` | `prov:specializationOf` | Lot → its material type (material KItem) |
+| `derived_from` | `prov:wasDerivedFrom` | Lot → parent lot(s) (material KItems) |
 | `notes` | `rdfs:comment` | Free text |
 
 <table>
@@ -52,4 +57,20 @@ See [CHANGELOG](CHANGELOG.md) for history.
 | `dcterms:` | `http://purl.org/dc/terms/` |
 | `schema:` | `https://schema.org/` |
 | `dsms:` | `https://w3id.org/dsms/material#` |
+| `prov:` | `http://www.w3.org/ns/prov#` |
 | `obo:` | `http://purl.obolibrary.org/obo/` |
+
+## Material types and lots
+
+Process routes need two levels:
+
+| Level | Example | Used by |
+|---|---|---|
+| Material **type** | "HD powder" | route steps (inputs/outputs of the type-level `manufacturing-process`) |
+| Material **lot** | "HD powder 20250301" (`material_type` → "HD powder") | runs, characterizations, LCA exchanges |
+
+A lot points to the lot(s) it was made from with `derived_from`. Properties
+measured on a lot (magnetic values, density, composition) are not fields of
+this schema: they are characterization KItems (`characterization/generic`)
+with the lot or a specimen as input, and `chemical-composition` KItems.
+

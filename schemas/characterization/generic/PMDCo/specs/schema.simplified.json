@@ -32,8 +32,8 @@
       "default": []
     },
     "outputs": {
-      "title": "Output Dataset / Specimen IRIs",
-      "description": "IRIs of datasets or post-test specimens produced by this step (obi:has_specified_output).",
+      "title": "Output Dataset / Specimen / Composition IRIs",
+      "description": "IRIs of datasets, post-test specimens or chemical-composition KItems produced by this step (obi:has_specified_output).",
       "type": "array",
       "items": { "type": "string", "format": "uri" },
       "uniqueItems": true,
@@ -89,6 +89,12 @@
             "title": "Unit",
             "type": "string",
             "examples": ["Megapascal (MPa)", "Percent (%)", "Degree Celsius (°C)", "http://qudt.org/vocab/unit/MegaPA"]
+          },
+          "type_iri": {
+            "title": "Result Type IRI",
+            "description": "Optional. Explicit IRI of the measured quality (e.g. 'https://w3id.org/dsms/characterization#Remanence'). When given, it is the quality type and 'name' stays the readable label.",
+            "type": "string",
+            "format": "uri"
           }
         }
       },

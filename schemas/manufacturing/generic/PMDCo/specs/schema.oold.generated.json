@@ -45,6 +45,10 @@
       "@type": "@id",
       "@container": "@set"
     },
+    "device": {
+      "@id": "https://schema.org/instrument",
+      "@type": "@id"
+    },
     "has_process_attribute": {
       "@id": "pmdco:PMD_0000009",
       "@container": "@set"
@@ -170,6 +174,18 @@
       },
       "uniqueItems": true,
       "default": []
+    },
+    "device": {
+      "title": "Device",
+      "description": "Production device used in this process, e.g. HD autoclave, jet mill, sintering furnace (schema:instrument). Select the device entry from the knowledge graph.",
+      "type": "string",
+      "format": "kitem",
+      "x-kitem": {
+        "ktypeIds": [
+          "production-device",
+          "measurement-device"
+        ]
+      }
     },
     "has_process_attribute": {
       "title": "Process Parameters",

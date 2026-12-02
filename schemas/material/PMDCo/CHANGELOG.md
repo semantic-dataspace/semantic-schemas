@@ -9,6 +9,17 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ---
 
+## [Unreleased] - 2026-12-02
+
+### Added
+
+- `material_form` (`dsms:hasMaterialForm`), `quantity` (`dsms:hasQuantity`,
+  text such as "several 100 kg") and `origin` (`dsms:hasOrigin`).
+- Material types and lots for process routes: `material_type`
+  (`prov:specializationOf` → material type KItem) and `derived_from`
+  (`prov:wasDerivedFrom` → parent lot(s)). Route steps use types, runs use lots.
+- SHACL checks for the new fields.
+
 ## [0.1.0] - 2026-10-15
 
 ### Added

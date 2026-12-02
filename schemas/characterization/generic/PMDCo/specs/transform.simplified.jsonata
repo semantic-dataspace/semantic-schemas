@@ -45,7 +45,7 @@
         $rSlug     := $replace($lowercase($trim($r.name)), /[^a-z0-9]+/, "-");
         $datumBase := $stepId & "-result-" & $rSlug;
         $qualityNode := $merge([
-          {"quality_type": $r.name, "id": $datumBase & "-quality"},
+          {"quality_type": $exists($r.type_iri) ? $r.type_iri : $r.name, "id": $datumBase & "-quality"},
           $exists($firstInput) ? {"quality_of": $firstInput} : {}
         ]);
         $svs := {

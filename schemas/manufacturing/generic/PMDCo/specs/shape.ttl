@@ -65,6 +65,12 @@ shape:manufacturing_process
         sh:message "Each preceded_by value must be an IRI referencing another process node." ;
     ] ;
     sh:property [
+        sh:path <https://schema.org/instrument> ;   # device
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "Device (schema:instrument) must be a single IRI referencing a device node." ;
+    ] ;
+    sh:property [
         sh:path pmd:PMD_0000009 ;   # has_process_attribute
         sh:node shape:process_condition ;
     ] ;

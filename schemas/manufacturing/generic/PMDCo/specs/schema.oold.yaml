@@ -67,6 +67,10 @@
     "@id": "bfo:0000062"   # BFO_0000062  preceded_by
     "@type": "@id"
     "@container": "@set"
+  # schema:instrument — the production (or measurement) device used in this process
+  device:
+    "@id": "https://schema.org/instrument"
+    "@type": "@id"
   # pmdco:PMD_0000009 "has process attribute" — directly links process to ParameterSpecification nodes
   has_process_attribute:
     "@id": "pmdco:PMD_0000009"
@@ -177,6 +181,17 @@ properties:
       format: uri
     uniqueItems: true
     default: []
+
+  device:
+    title: Device
+    description: >-
+      Production device used in this process, e.g. HD autoclave, jet mill,
+      sintering furnace (schema:instrument). Select the device entry from the
+      knowledge graph.
+    type: string
+    format: kitem
+    x-kitem:
+      ktypeIds: [production-device, measurement-device]
 
   has_process_attribute:
     title: Process Parameters

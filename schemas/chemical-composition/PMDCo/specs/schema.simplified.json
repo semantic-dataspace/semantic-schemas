@@ -44,7 +44,7 @@
         "properties": {
           "symbol": {
             "title": "Chemical Element",
-            "description": "The symbol of the chemical element (e.g. 'Fe' for Iron, 'C' for Carbon). Only elements with a confirmed identity in the PMDCo ontology are accepted.",
+            "description": "The symbol of the chemical element (e.g. 'Fe' for Iron, 'C' for Carbon). Elements with a confirmed identity in the PMDCo ontology are accepted, plus Pr, Gd, Tb, Dy and Ho (DSMS terms until PMDCo defines them).",
             "type": "string",
             "enum": [
               "H",  "He", "Li", "Be", "B",  "C",  "N",  "O",  "F",  "Ne",
@@ -53,10 +53,11 @@
               "Ga", "Ge", "As", "Se", "Br", "Kr", "Y",  "Zr", "Nb", "Mo",
               "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Sb", "Te", "I",
               "Xe", "Cs", "Ba", "La", "Ce", "Nd", "Sm", "Er", "Hf", "Ta",
+              "Pr", "Gd", "Tb", "Dy", "Ho",
               "W",  "Re", "Os", "Ir", "Pt", "Au", "Hg", "Tl", "Pb", "Bi",
               "U",  "Bh"
             ],
-            "$comment": "Full names: Hydrogen, Helium, Lithium, Beryllium, Boron, Carbon, Nitrogen, Oxygen, Fluorine, Neon, Sodium, Magnesium, Aluminium, Silicon, Phosphorus, Sulfur, Chlorine, Argon, Potassium, Calcium, Scandium, Titanium, Vanadium, Chromium, Manganese, Iron, Cobalt, Nickel, Copper, Zinc, Gallium, Germanium, Arsenic, Selenium, Bromine, Krypton, Yttrium, Zirconium, Niobium, Molybdenum, Ruthenium, Rhodium, Palladium, Silver, Cadmium, Indium, Tin, Antimony, Tellurium, Iodine, Xenon, Caesium, Barium, Lanthanum, Cerium, Neodymium, Samarium, Erbium, Hafnium, Tantalum, Tungsten, Rhenium, Osmium, Iridium, Platinum, Gold, Mercury, Thallium, Lead, Bismuth, Uranium, Bohrium"
+            "$comment": "Full names: Hydrogen, Helium, Lithium, Beryllium, Boron, Carbon, Nitrogen, Oxygen, Fluorine, Neon, Sodium, Magnesium, Aluminium, Silicon, Phosphorus, Sulfur, Chlorine, Argon, Potassium, Calcium, Scandium, Titanium, Vanadium, Chromium, Manganese, Iron, Cobalt, Nickel, Copper, Zinc, Gallium, Germanium, Arsenic, Selenium, Bromine, Krypton, Yttrium, Zirconium, Niobium, Molybdenum, Ruthenium, Rhodium, Palladium, Silver, Cadmium, Indium, Tin, Antimony, Tellurium, Iodine, Xenon, Caesium, Barium, Lanthanum, Cerium, Neodymium, Samarium, Erbium, Praseodymium, Gadolinium, Terbium, Dysprosium, Holmium, Hafnium, Tantalum, Tungsten, Rhenium, Osmium, Iridium, Platinum, Gold, Mercury, Thallium, Lead, Bismuth, Uranium, Bohrium"
           },
           "value": {
             "title": "Fraction Value",

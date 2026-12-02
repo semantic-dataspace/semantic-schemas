@@ -169,6 +169,11 @@
       "description": "Human-readable name for this characterization record (e.g. \"Tensile test specimen 1\", \"Hardness measurement batch A\").",
       "type": "string"
     },
+    "instrument": {
+      "options": {
+        "hidden": true
+      }
+    },
     "measurement_device": {
       "title": "Measurement Device",
       "description": "The instrument used to perform this characterization step. Links to a measurement-device KItem (chameo:usesInstrument).",
@@ -200,13 +205,14 @@
     },
     "has_specified_output": {
       "title": "Outputs",
-      "description": "The post-test specimen or dataset produced by this characterization step, e.g. a deformed specimen returned after testing or a raw measurement file.",
+      "description": "The post-test specimen, dataset or chemical composition produced by this characterization step, e.g. a deformed specimen returned after testing, a raw measurement file, or the composition measured by ICP-OES.",
       "type": "array",
       "format": "kitem",
       "x-kitem": {
         "ktypeIds": [
           "specimen",
-          "dataset"
+          "dataset",
+          "chemical-composition"
         ]
       },
       "items": {

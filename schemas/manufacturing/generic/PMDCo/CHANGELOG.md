@@ -11,6 +11,20 @@ The schema IRI encodes the minor version: `…/PMDCo/#v<MAJOR>.<MINOR>.0`.
 
 ---
 
+## [Unreleased] - 2026-12-02
+
+### Added
+
+- `device` (`schema:instrument`) → production-device (or measurement-device)
+  KItem used in the process; simplified input and transform support it.
+- Simplified `process_attributes[].type_iri` (the transform already read it):
+  explicit parameter type when the name is not a vocabulary label.
+
+### Changed
+
+- README: field table uses `process_attributes` (was `conditions`) and
+  vocabulary labels for parameter names and units; notes on route steps vs runs.
+
 ## [0.3.0] - 2026-10-14
 
 ### Changed (breaking)

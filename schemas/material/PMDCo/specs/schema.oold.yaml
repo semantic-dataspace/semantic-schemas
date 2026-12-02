@@ -14,12 +14,24 @@
 #     dcterms:conformsTo ──────────────────────────────── normative standard (e.g. EN 573-3)
 #     dcterms:identifier ──────────────────────────────── batch / lot identifier
 #     dsms:hasHeatTreatmentDescription ────────────────── thermal processing history text
+#     dsms:hasMaterialForm ────────────────────────────── form (powder, blocks, green compact …)
+#     dsms:hasQuantity ────────────────────────────────── amount as stated by the source (text)
+#     dsms:hasOrigin ──────────────────────────────────── where it comes from (EoL product, site)
+#     prov:specializationOf ───────────────────────────── material type this lot is an instance of (kitem)
+#     prov:wasDerivedFrom ─────────────────────────────── lot(s) / material(s) it was made from (kitem)
 #     schema:provider ─────────────────────────────────── supplier (text or kitem)
 #     rdfs:comment ────────────────────────────────────── notes
 #
 # Related schemas:
 #   chemical-composition/PMDCo — stores element fractions; links here via quality_of
 #   specimen/PMDCo             — specimens are states of this material via is_state_of (PMD_0000070)
+#
+# Material types and lots (process routes):
+#   A route step works on a material TYPE (e.g. "HD powder"); a manufacturing run
+#   produces a concrete LOT (e.g. "HD powder 20250301"). Both are Material KItems.
+#   The lot points to its type with material_type and to the lot(s) it was made
+#   from with derived_from.
+#     SELECT ?lot WHERE { ?lot prov:specializationOf <type-iri> . }
 #
 # SPARQL: find all specimens of this material
 #   SELECT ?specimen WHERE { ?specimen pmdco:PMD_0000070 <material-iri> . }
@@ -31,6 +43,7 @@
   dcterms: "http://purl.org/dc/terms/"
   schema: "https://schema.org/"
   pmdco: "https://w3id.org/pmd/co/"
+  prov: "http://www.w3.org/ns/prov#"
   conforms_to:
     "@id": "http://purl.org/dc/terms/conformsTo"
     "@type": "@id"
@@ -56,6 +69,21 @@
   # Processing history
   heat_treatment:
     "@id": "https://w3id.org/dsms/material#hasHeatTreatmentDescription"
+  # Form, amount, origin
+  material_form:
+    "@id": "https://w3id.org/dsms/material#hasMaterialForm"
+  quantity:
+    "@id": "https://w3id.org/dsms/material#hasQuantity"
+  origin:
+    "@id": "https://w3id.org/dsms/material#hasOrigin"
+  # Type / lot provenance (KItem IRIs)
+  material_type:
+    "@id": "prov:specializationOf"
+    "@type": "@id"
+  derived_from:
+    "@id": "prov:wasDerivedFrom"
+    "@type": "@id"
+    "@container": "@set"
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $comment: >-
@@ -137,6 +165,58 @@ properties:
     title: Supplier
     description: Name of the material supplier or producer.
     type: string
+
+  material_form:
+    title: Material Form
+    description: >-
+      Physical form of this material, e.g. "powder", "sintered blocks",
+      "magnet segments", "green compact".
+    type: string
+
+  quantity:
+    title: Quantity
+    description: >-
+      Available or supplied amount as stated by the source, e.g. "250 kg",
+      "several 100 kg", "3 batches of 100 kg each". Free text because sources
+      mix numbers and wording.
+    type: string
+
+  origin:
+    title: Origin
+    description: >-
+      Where the material comes from, e.g. the end-of-life product it was
+      recovered from ("industrial motors", "wind turbines") or the producing site.
+    type: string
+
+  # ── Material type and lot provenance ───────────────────────────────────────
+
+  material_type:
+    title: Material Type
+    description: >-
+      For a concrete lot or batch: the material type it is an instance of
+      (prov:specializationOf), e.g. lot "HD powder 20250301" → type "HD powder".
+      Process route steps use the type; manufacturing runs use the lot.
+      Leave empty on the type itself.
+    type: string
+    format: kitem
+    x-kitem:
+      ktypeIds: [material]
+
+  derived_from:
+    title: Derived From
+    description: >-
+      Lot(s) or material(s) this material was made from (prov:wasDerivedFrom),
+      e.g. sintered magnet batch 1 → anisotropic green compact batch 1.
+      The manufacturing run that made it records the same link with its inputs
+      and outputs; this field makes the lineage readable on the material itself.
+    type: array
+    format: kitem
+    x-kitem:
+      ktypeIds: [material]
+    items:
+      type: string
+      format: uri
+    uniqueItems: true
 
   # ── Processing history ─────────────────────────────────────────────────────
 

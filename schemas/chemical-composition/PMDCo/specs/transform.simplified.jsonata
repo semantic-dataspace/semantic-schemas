@@ -34,6 +34,8 @@
   };
 
   /* ── Element symbol → PMDCo PortionOfChemicalElement IRI ─────────────── */
+  /* Pr, Gd, Tb, Dy, Ho: DSMS terms (https://w3id.org/dsms/material#),
+     subclasses of pmdco:PMD_0020140, until PMDCo defines them. */
   $elementMap := {
     "H":  "pmdco:PMD_0020083",
     "He": "pmdco:PMD_0020049",
@@ -93,6 +95,11 @@
     "Nd": "pmdco:PMD_0020082",
     "Sm": "pmdco:PMD_0020077",
     "Er": "pmdco:PMD_0020033",
+    "Pr": "dsmsmat:PortionOfPraseodymium",
+    "Gd": "dsmsmat:PortionOfGadolinium",
+    "Tb": "dsmsmat:PortionOfTerbium",
+    "Dy": "dsmsmat:PortionOfDysprosium",
+    "Ho": "dsmsmat:PortionOfHolmium",
     "Hf": "pmdco:PMD_0020089",
     "Ta": "pmdco:PMD_0020044",
     "W":  "pmdco:PMD_0020032",

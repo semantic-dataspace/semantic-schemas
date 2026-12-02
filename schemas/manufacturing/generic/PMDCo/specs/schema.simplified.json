@@ -71,6 +71,13 @@
         ["https://example.org/processes/pressing-of-fine-powder-batch-1"]
       ]
     },
+    "device": {
+      "title": "Device IRI",
+      "description": "IRI of the production-device (or measurement-device) KItem used in this process (schema:instrument).",
+      "type": "string",
+      "format": "uri",
+      "examples": ["https://example.org/devices/jet-mill"]
+    },
     "process_attributes": {
       "title": "Process Attributes / Parameters",
       "description": "Quantitative parameters and conditions for this process (e.g. temperature, pressure, hold time). Each entry becomes a PMDCo ParameterSpecification node (PMD_0000013) linked via has_process_attribute (PMD_0000009).",
@@ -95,9 +102,15 @@
           },
           "unit": {
             "title": "Unit",
-            "description": "Unit of the value. Use SI symbols (°C, h, MPa, bar) or uqudt: CURIEs (uqudt:DEG_C, uqudt:HR). Omit for dimensionless or qualitative parameters.",
+            "description": "Unit of the value: a measurement-unit vocabulary label (e.g. 'Kilowatt-hour (kWh)') or a full QUDT IRI (http://qudt.org/vocab/unit/KiloW-HR). Omit for dimensionless or qualitative parameters.",
             "type": "string",
-            "examples": ["°C", "MPa", "kWh", "h", "bar"]
+            "examples": ["Degree Celsius (°C)", "Kilowatt-hour (kWh)", "http://qudt.org/vocab/unit/HR"]
+          },
+          "type_iri": {
+            "title": "Parameter Type IRI",
+            "description": "Optional. Explicit parameter type IRI (e.g. 'https://w3id.org/dsms/process-parameter#Energy') when the name is not a process-parameter vocabulary label, e.g. 'Energy (minimum)'.",
+            "type": "string",
+            "format": "uri"
           }
         }
       },

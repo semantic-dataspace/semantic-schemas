@@ -11,6 +11,17 @@ The schema IRI encodes the minor version: `.../chemical-composition/PMDCo/#v<MAJ
 
 ---
 
+## [Unreleased] - 2026-12-02
+
+### Added
+
+- Rare-earth elements Pr, Gd, Tb, Dy, Ho (needed for NdFeB magnets). PMDCo 3.x
+  has no PortionOf* classes for them, so they use DSMS terms
+  `https://w3id.org/dsms/material#PortionOfPraseodymium` … (subclasses of
+  `pmdco:PMD_0020140`, defined in `vocabularies/dsms-material.ttl`). New
+  `dsmsmat:` prefix in the OO-LD context; simplified enum and transform map
+  extended. Replace with PMDCo IRIs once PMDCo defines them.
+
 ## [0.3.0] - 2026-09-17
 
 ### Changed
