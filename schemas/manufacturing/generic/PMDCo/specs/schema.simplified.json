@@ -28,7 +28,8 @@
     },
     "inputs": {
       "title": "Input Material IRIs",
-      "description": "IRIs of materials consumed or used by this process. Reference existing knowledge-graph nodes.",
+      "description": "IRIs of materials or specimens (states of a material) consumed or used by this process. Reference existing knowledge-graph nodes.",
+      "x-kitem": {"ktypeIds": ["material", "specimen", "semi-finished-product"]},
       "type": "array",
       "items": {
         "title": "Input IRI",
@@ -43,7 +44,8 @@
     },
     "outputs": {
       "title": "Output Material IRIs",
-      "description": "IRIs of materials produced by this process. Reference existing knowledge-graph nodes.",
+      "description": "IRIs of materials or specimens (states of a material) produced by this process. Reference existing knowledge-graph nodes.",
+      "x-kitem": {"ktypeIds": ["material", "specimen"]},
       "type": "array",
       "items": {
         "title": "Output IRI",

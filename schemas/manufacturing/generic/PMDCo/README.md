@@ -50,8 +50,8 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 |---|---|---|
 | `process_name` | yes | Human-readable process name |
 | `description` | no | Free-text description of what the process does |
-| `inputs` | no | IRIs of input materials (existing knowledge-graph nodes) |
-| `outputs` | no | IRIs of output materials (existing knowledge-graph nodes) |
+| `inputs` | no | IRIs of input materials or specimens (existing knowledge-graph nodes) |
+| `outputs` | no | IRIs of output materials or specimens (existing knowledge-graph nodes) |
 | `preceded_by` | no | IRIs of immediately preceding process nodes |
 | `device` | no | IRI of the production device used (`schema:instrument`) |
 | `process_attributes` | no | List of quantitative process parameters |
@@ -120,8 +120,8 @@ PMDCo pattern used: **Input and Output of Processes**
 ManufacturingProcess  (pmdco:PMD_0000029)
   rdfs:label ───────────────────────────── name string
   rdfs:comment ─────────────────────────── description string  (optional)
-  has_specified_input  (OBI_0000293) ────► Material IRI  [× 0..N]
-  has_specified_output (OBI_0000299) ────► Material IRI  [× 0..N]
+  has_specified_input  (OBI_0000293) ────► Material / Specimen IRI  [× 0..N]
+  has_specified_output (OBI_0000299) ────► Material / Specimen IRI  [× 0..N]
   preceded_by          (BFO_0000062) ────► ManufacturingProcess IRI  [× 0..N]
   schema:instrument ───────────────────► Device IRI  [× 0..1]
   has_process_condition (PMD_0000016) ───► ProcessCondition (PMD_0000013)  [× 0..N]
@@ -143,8 +143,12 @@ Key decisions:
   `measurement_device` (`chameo:usesInstrument`).
 - Process routes and runs: the same schema describes a route step (type level:
   inputs/outputs are material *types*) and a run of that step (inputs/outputs are
-  material *lots*). See `material/PMDCo` (`material_type`, `derived_from`) and
-  `workflow/OBI` for the ordered route.
+  material *lots* or specimens). See `material/PMDCo` (`material_type`,
+  `derived_from`) and `workflow/OBI` for the ordered route.
+- Material or specimen as output: a step that adds or separates matter, or
+  changes the chemistry on purpose, outputs a new material. A step that only
+  changes form or properties outputs a specimen (a new state of the same
+  material, `specimen/PMDCo`).
 - `ProcessCondition` nodes (`PMD_0000013`) carry quantitative parameters via QUDT
   `value` / `hasUnit`, consistent with QUDT usage already present in PMDCo data.
 

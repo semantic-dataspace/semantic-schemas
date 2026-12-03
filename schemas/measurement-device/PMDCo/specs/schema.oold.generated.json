@@ -76,6 +76,14 @@
       "readOnly": true,
       "default": "device"
     },
+    "conforms_to": {
+      "title": "Conforms To",
+      "description": "Versioned IRI of this schema; written automatically.",
+      "type": "string",
+      "readOnly": true,
+      "const": "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/measurement-device-PMDCo-v0.2.1/schemas/measurement-device/PMDCo/specs/schema.oold.generated.json",
+      "default": "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/measurement-device-PMDCo-v0.2.1/schemas/measurement-device/PMDCo/specs/schema.oold.generated.json"
+    },
     "label": {
       "title": "Device Name",
       "description": "Human-readable name or identifier for this measurement device (e.g. \"Zwick Z250 Universal Testing Machine #1\", \"Zeiss EVO MA15 SEM Lab-A\").",

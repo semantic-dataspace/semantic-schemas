@@ -87,6 +87,14 @@ properties:
     readOnly: true
     default: workflow
 
+  conforms_to:
+    title: Conforms To
+    description: Versioned IRI of this schema; written automatically.
+    type: string
+    readOnly: true
+    const: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/workflow-OBI-v0.2.1/schemas/workflow/OBI/specs/schema.oold.generated.json'
+    default: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/workflow-OBI-v0.2.1/schemas/workflow/OBI/specs/schema.oold.generated.json'
+
   label:
     title: Workflow Name
     description: Human-readable name for this workflow or experiment.

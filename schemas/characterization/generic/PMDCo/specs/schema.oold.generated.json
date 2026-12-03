@@ -164,6 +164,14 @@
       "readOnly": true,
       "default": "characterization-generic"
     },
+    "conforms_to": {
+      "title": "Conforms To",
+      "description": "Versioned IRI of this schema; written automatically.",
+      "type": "string",
+      "readOnly": true,
+      "const": "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/characterization-generic-PMDCo-v0.4.0/schemas/characterization/generic/PMDCo/specs/schema.oold.generated.json",
+      "default": "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/characterization-generic-PMDCo-v0.4.0/schemas/characterization/generic/PMDCo/specs/schema.oold.generated.json"
+    },
     "label": {
       "title": "Name",
       "description": "Human-readable name for this characterization record (e.g. \"Tensile test specimen 1\", \"Hardness measurement batch A\").",
@@ -175,15 +183,20 @@
       }
     },
     "measurement_device": {
-      "title": "Measurement Device",
-      "description": "The instrument used to perform this characterization step. Links to a measurement-device KItem (chameo:usesInstrument).",
-      "type": "string",
+      "title": "Measurement Devices",
+      "description": "The instrument(s) used to perform this characterization step, e.g. two element analysers for O/N/H and C. Links to measurement-device KItems (chameo:usesInstrument).",
+      "type": "array",
       "format": "kitem",
       "x-kitem": {
         "ktypeIds": [
           "measurement-device"
         ]
-      }
+      },
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "uniqueItems": true
     },
     "has_specified_input": {
       "title": "Inputs",

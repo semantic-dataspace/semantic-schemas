@@ -11,7 +11,13 @@ The schema IRI encodes the minor version: `…/generic/PMDCo/#v<MAJOR>.<MINOR>.0
 
 ---
 
-## [Unreleased] - 2026-12-02
+## [Unreleased] - 2026-12-03
+
+### Changed (breaking)
+
+- `measurement_device` is a list (one or more measurement-device KItems, e.g.
+  two analysers for O/N/H and C). The simplified input accepts a single IRI or
+  a list; the transform always writes a list.
 
 ### Changed
 
@@ -19,6 +25,11 @@ The schema IRI encodes the minor version: `…/generic/PMDCo/#v<MAJOR>.<MINOR>.0
   (e.g. ICP-OES or LECO analysis producing a composition).
 - Simplified `results[].type_iri` (optional): explicit quality type IRI; `name`
   stays the readable label. Same pattern as `conditions[].type_iri`.
+
+### Added
+
+- `conforms_to` (`dcterms:conformsTo`, read-only, fixed to the schema IRI), so
+  DSMS stores it.
 
 ## [0.4.0] - 2026-10-14
 

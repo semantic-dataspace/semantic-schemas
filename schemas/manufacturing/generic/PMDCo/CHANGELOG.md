@@ -11,7 +11,7 @@ The schema IRI encodes the minor version: `…/PMDCo/#v<MAJOR>.<MINOR>.0`.
 
 ---
 
-## [Unreleased] - 2026-12-02
+## [Unreleased] - 2026-12-03
 
 ### Added
 
@@ -19,11 +19,21 @@ The schema IRI encodes the minor version: `…/PMDCo/#v<MAJOR>.<MINOR>.0`.
   KItem used in the process; simplified input and transform support it.
 - Simplified `process_attributes[].type_iri` (the transform already read it):
   explicit parameter type when the name is not a vocabulary label.
+- Inputs accept specimen KItems (states of a material); outputs already did.
+  Simplified `inputs` / `outputs` describe it.
+- `conforms_to` (`dcterms:conformsTo`, read-only, fixed to the schema IRI), so
+  DSMS stores it.
 
 ### Changed
 
 - README: field table uses `process_attributes` (was `conditions`) and
   vocabulary labels for parameter names and units; notes on route steps vs runs.
+
+### Fixed
+
+- `parameter_label` (`rdfs:label`) is declared in the parameter rows. The
+  transform wrote it, but DSMS dropped it because the schema did not list it,
+  so saved parameters had no name and failed the shape.
 
 ## [0.3.0] - 2026-10-14
 

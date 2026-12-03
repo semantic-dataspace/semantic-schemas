@@ -40,10 +40,13 @@
       "default": []
     },
     "measurement_device": {
-      "title": "Measurement Device IRI",
-      "description": "IRI of the measurement-device KItem used to perform this characterization step (chameo:usesInstrument).",
-      "type": "string",
-      "format": "uri"
+      "title": "Measurement Device IRI(s)",
+      "description": "IRI, or list of IRIs, of the measurement-device KItem(s) used to perform this characterization step (chameo:usesInstrument).",
+      "x-kitem": {"ktypeIds": ["measurement-device"]},
+      "oneOf": [
+        {"type": "string", "format": "uri"},
+        {"type": "array", "items": {"type": "string", "format": "uri"}}
+      ]
     },
     "preceded_by": {
       "title": "Preceded By (Step IRIs)",

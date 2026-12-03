@@ -124,6 +124,14 @@ properties:
     readOnly: true
     default: process
 
+  conforms_to:
+    title: Conforms To
+    description: Versioned IRI of this schema; written automatically.
+    type: string
+    readOnly: true
+    const: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/manufacturing-generic-PMDCo-v0.3.0/schemas/manufacturing/generic/PMDCo/specs/schema.oold.generated.json'
+    default: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/manufacturing-generic-PMDCo-v0.3.0/schemas/manufacturing/generic/PMDCo/specs/schema.oold.generated.json'
+
   label:
     title: Process Name
     description: >-
@@ -140,12 +148,13 @@ properties:
   has_specified_input:
     title: Inputs
     description: >-
-      Materials or semi-finished products consumed or transformed by this process.
-      Select the corresponding entries from the knowledge graph.
+      Materials, specimens (states of a material) or semi-finished products
+      consumed or transformed by this process. Select the corresponding entries
+      from the knowledge graph.
     type: array
     format: kitem
     x-kitem:
-      ktypeIds: [material, semi-finished-product]
+      ktypeIds: [material, specimen, semi-finished-product]
     items:
       type: string
       format: uri
@@ -225,6 +234,11 @@ properties:
           type: string
           readOnly: true
           default: param-1
+        parameter_label:
+          title: Name
+          description: >-
+            Readable parameter name, e.g. "Energy (minimum)" (rdfs:label).
+          type: string
         parameter_type:
           title: Parameter Type
           description: >-

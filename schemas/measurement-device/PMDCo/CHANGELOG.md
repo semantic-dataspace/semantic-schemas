@@ -11,6 +11,14 @@ The schema IRI encodes the minor version: `…/PMDCo/#v<MAJOR>.<MINOR>.0`.
 
 ---
 
+## [Unreleased] - 2026-12-03
+
+### Fixed
+
+- `conforms_to` (`dcterms:conformsTo`, read-only, fixed to the schema IRI) is
+  now a schema property, so DSMS stores it. Before, KItems saved in DSMS had no
+  `dcterms:conformsTo` and failed the shape's required check.
+
 ## [0.2.1] - 2026-07-21
 
 ### Changed

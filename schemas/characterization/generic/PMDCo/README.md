@@ -41,9 +41,15 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 | `preceded_by` | no | IRIs of steps that come immediately before this one |
 | `conditions` | no | Quantitative test conditions (name, value, unit) |
 | `step_id` | no | Custom IRI slug; auto-derived from `step_name` if omitted |
-| `measurement_device` | no | IRI of the instrument used (chameo:usesInstrument) |
+| `measurement_device` | no | IRI or list of IRIs of the instrument(s) used (chameo:usesInstrument), e.g. two analysers for O/N/H and C |
 | `results` | no | Scalar measurement results (name, value, unit) |
 | `outputs` | no | IRIs of datasets or specimens produced |
+
+Measured values of a specimen or material (density, magnetic values, particle
+size, …) are stored once, as properties on that specimen or material, with
+`measured_in` pointing to this characterization (see `specimen/PMDCo`). This
+KItem holds the devices, conditions and raw data. `results` is for values that
+belong to the test itself.
 
 ---
 
@@ -66,9 +72,10 @@ For a full worked example with a notebook, see
 
 ```text
 Assay  (obi:OBI_0000070)
-  rdfs:label ───────────────────────�� name string
+  rdfs:label ───────────────────────── name string
   rdfs:comment ────────────────────── description string  (optional)
   has_specified_input (OBI_0000293) ► Specimen/Material IRI  [× 0..N]
+  chameo:usesInstrument ────────────► Measurement device IRI  [× 0..N]
   preceded_by         (BFO_0000062) ► Assay IRI  [× 0..N]
   has_process_condition (PMD_0000016) ► ProcessCondition (PMD_0000013)  [× 0..N]
     rdfs:label   condition name
