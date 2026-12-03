@@ -101,6 +101,10 @@
       "@id": "http://purl.obolibrary.org/obo/RO_0000080",
       "@type": "@id"
     },
+    "characteristic_of": {
+      "@id": "http://purl.obolibrary.org/obo/RO_0000052",
+      "@type": "@id"
+    },
     "has_value_spec": {
       "@id": "http://purl.obolibrary.org/obo/OBI_0001938"
     },

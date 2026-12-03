@@ -114,6 +114,11 @@
   quality_of:
     "@id": "http://purl.obolibrary.org/obo/RO_0000080"
     "@type": "@id"
+  # ro:RO_0000052 : behavioral property (e.g. magnetic, PMDCo PMD_0000005) is
+  # characteristic of the specimen; quality_of is only for qualities
+  characteristic_of:
+    "@id": "http://purl.obolibrary.org/obo/RO_0000052"
+    "@type": "@id"
   # obi:OBI_0001938 : scalar value specification embedded in each datum
   has_value_spec:
     "@id": "http://purl.obolibrary.org/obo/OBI_0001938"
@@ -363,6 +368,14 @@ properties:
                 hidden: true
             quality_of:
               title: Specimen IRI
+              type: string
+              options:
+                hidden: true
+            characteristic_of:
+              title: Specimen IRI (behavioral property)
+              description: >-
+                Set instead of quality_of when the measured property is a
+                behavioral material property (e.g. remanence, coercivity).
               type: string
               options:
                 hidden: true

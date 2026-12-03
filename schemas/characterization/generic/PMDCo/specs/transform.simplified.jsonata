@@ -16,8 +16,14 @@
    *     unit       string   optional: vocabulary label or QUDT IRI
    *   results      array    optional: MeasurementDatum (IAO_0000109) nodes
    *     name       string   required: property label (stored as rdfs:label)
+   *     type_iri   string   optional: property class IRI (default: name)
    *     value      number   optional
    *     unit       string   optional: vocabulary label or QUDT IRI
+   *
+   * Each result is about a property individual of the first input. Qualities
+   * are quality_of (RO_0000080) the input; behavioral material properties
+   * (PMDCo PMD_0000005, e.g. the magnetic terms below) are characteristic_of
+   * (RO_0000052) it, as in specimen/PMDCo.
    */
 
   $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/characterization-generic-PMDCo-v0.4.0/schemas/characterization/generic/PMDCo/specs/schema.oold.generated.json";
@@ -40,13 +46,26 @@
 
   $firstInput := $exists(inputs) and $count(inputs) > 0 ? inputs[0] : undefined;
 
+  $dchar := "https://w3id.org/dsms/characterization#";
+  $behavioral := [
+    "Remanence Br", "Normal Coercivity HcB", "Intrinsic Coercivity HcJ",
+    "Maximum Energy Product (BH)max", "Squareness SQ",
+    "dchar:Remanence", "dchar:NormalCoercivity", "dchar:IntrinsicCoercivity",
+    "dchar:MaximumEnergyProduct", "dchar:Squareness",
+    $dchar & "Remanence", $dchar & "NormalCoercivity", $dchar & "IntrinsicCoercivity",
+    $dchar & "MaximumEnergyProduct", $dchar & "Squareness"
+  ];
+
   $measured := $exists(results) and $count(results) > 0
     ? $map(results, function($r, $i) {(
         $rSlug     := $replace($lowercase($trim($r.name)), /[^a-z0-9]+/, "-");
         $datumBase := $stepId & "-result-" & $rSlug;
+        $qType := $exists($r.type_iri) ? $r.type_iri : $r.name;
         $qualityNode := $merge([
-          {"quality_type": $exists($r.type_iri) ? $r.type_iri : $r.name, "id": $datumBase & "-quality"},
-          $exists($firstInput) ? {"quality_of": $firstInput} : {}
+          {"quality_type": $qType, "id": $datumBase & "-quality"},
+          $exists($firstInput)
+            ? ($qType in $behavioral ? {"characteristic_of": $firstInput} : {"quality_of": $firstInput})
+            : {}
         ]);
         $svs := {
           "type":         "obo:OBI_0001931",

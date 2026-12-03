@@ -30,6 +30,10 @@ The schema IRI encodes the minor version: `…/generic/PMDCo/#v<MAJOR>.<MINOR>.0
 
 - `conforms_to` (`dcterms:conformsTo`, read-only, fixed to the schema IRI), so
   DSMS stores it.
+- Results of behavioral material properties (magnetic terms such as
+  `dchar:Remanence`, subclasses of `pmdco:PMD_0000005`): the property
+  individual is `characteristic_of` (`RO_0000052`) the input instead of
+  `quality_of` (`RO_0000080`), as in specimen/PMDCo. Other results unchanged.
 
 ## [0.4.0] - 2026-10-14
 
