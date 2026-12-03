@@ -11,7 +11,17 @@ The schema IRI encodes the minor version: `.../chemical-composition/PMDCo/#v<MAJ
 
 ---
 
-## [Unreleased] - 2026-12-02
+## [Unreleased] - 2026-12-03
+
+### Changed (breaking)
+
+- Mass proportion follows the PMDCo relational quality pattern: the proportion
+  (`PMD_0020102`) is `relational_quality_of` (`PMD_0025999`) the **material or
+  specimen** and points `towards` (`RO_0002503`) the element portion. Before,
+  `relational_quality_of` pointed to the element. `has_relational_quality` on
+  the element is now JSON-LD `@reverse` of `towards`.
+- SHACL: the proportion shape checks `relational_quality_of` and `towards`
+  (one IRI each); the element shape no longer needs `PMD_0025998`.
 
 ### Added
 
@@ -21,6 +31,10 @@ The schema IRI encodes the minor version: `.../chemical-composition/PMDCo/#v<MAJ
   `pmdco:PMD_0020140`, defined in `vocabularies/dsms-material.ttl`). New
   `dsmsmat:` prefix in the OO-LD context; simplified enum and transform map
   extended. Replace with PMDCo IRIs once PMDCo defines them.
+- `quality_of` / simplified `material_uri` accept material **and** specimen
+  KItems.
+- `conforms_to` (`dcterms:conformsTo`, read-only, fixed to the schema IRI), so
+  DSMS stores it.
 
 ## [0.3.0] - 2026-09-17
 

@@ -79,10 +79,13 @@ shape:fraction_value_specification
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .
 
+# PMDCo test pattern "qualities_and_properties": a mass fraction is a relational
+# quality OF the material (or specimen) and points TOWARDS the element portion.
 shape:proportion
     rdf:type sh:NodeShape ;
-    sh:description "An instance of Proportion (mass/molar/volume) is specified by exactly one FractionValueSpecification and has a relational quality of a portion of matter." ;
+    sh:description "A Proportion (mass/molar/volume) is specified by exactly one FractionValueSpecification, is a relational quality of one material or specimen and points towards one portion of a chemical element." ;
     sh:targetClass pmd:PMD_0020101 ;   # Proportion (superclass; MassProportion requires reasoning)
+    sh:targetSubjectsOf pmd:PMD_0025999 ;   # fires without reasoning
     sh:property [
         sh:path pmd:PMD_0000077 ;      # specified_by_value
         sh:minCount 1 ;
@@ -91,20 +94,25 @@ shape:proportion
     ] ;
     sh:property [
         sh:path pmd:PMD_0025999 ;      # relational_quality_of
+        sh:nodeKind sh:IRI ;
         sh:minCount 1 ;
-        sh:class pmd:PMD_0000001 ;     # PortionOfMatter
+        sh:maxCount 1 ;
+        sh:message "A proportion must be relational_quality_of (PMD_0025999) exactly one material or specimen (IRI)." ;
+    ] ;
+    sh:property [
+        sh:path obo:RO_0002503 ;       # towards
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A proportion must point towards (RO_0002503) exactly one portion of a chemical element." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .
 
 shape:pure_substance_chemical_element
     rdf:type sh:NodeShape ;
-    sh:description "An instance of PortionOfChemicalElement has a relational quality (Proportion) and is part of a material." ;
+    sh:description "An instance of PortionOfChemicalElement is part of a material (the proportion points towards it)." ;
     sh:targetClass pmd:PMD_0020140 ;   # PortionOfSingleChemicalElement (superclass; specific elements require reasoning)
-    sh:property [
-        sh:path pmd:PMD_0025998 ;      # has_relational_quality
-        sh:node shape:proportion ;
-    ] ;
     sh:property [
         sh:path obo:BFO_0000050 ;      # part_of
         sh:class pmd:PMD_0000000 ;     # Material

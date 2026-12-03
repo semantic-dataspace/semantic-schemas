@@ -1,7 +1,7 @@
 # Chemical Composition (PMDCo)
 
-Records the **chemical composition of a material** (which elements it
-contains and in what proportions) following the
+Records the **chemical composition of a material or specimen** (which
+elements it contains and in what proportions) following the
 [Platform MaterialDigital Core Ontology (PMDCo)](https://w3id.org/pmd/co/).
 
 <table>
@@ -46,7 +46,7 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 | Field | Required | Description |
 |---|---|---|
 | `material_name` | yes | Human-readable name for the material |
-| `material_uri` | no | Full kitem IRI of the material in the knowledge graph. Provide this when the material already exists as a kitem so the `quality_of` triple links to the real node. If omitted, a slug-based local IRI is derived from `material_name` for standalone RDF use. |
+| `material_uri` | no | Full kitem IRI of the material **or specimen** in the knowledge graph. Provide this when the item already exists as a kitem so `quality_of` and every mass proportion link to the real node. If omitted, a slug-based local IRI is derived from `material_name` for standalone RDF use. |
 | `elements` | yes | List of element fractions, one entry per element |
 | `elements[].symbol` | yes | IUPAC element symbol (e.g. `"Fe"`, `"Cr"`) |
 | `elements[].value` | yes | Fraction value, 0–100 |
@@ -117,17 +117,23 @@ Original PMDCo pattern:
 
 ```text
 ChemicalComposition (PMD_0000551)
-  quality_of ──────────────────► <material kitem IRI>  (ro:0000080)
+  quality_of ──────────────────► <material or specimen kitem IRI>  (ro:0000080)
   is_subject_of ───────────────► ChemicalCompositionSpecification (PMD_0025002)
     has_member ──────────────────► FractionValueSpecification (PMD_0025997)  [× N]
       value                         xsd:double, range 0–100
       unit                          UO IRI  (mass% · vol% · mol%)
       element ─────────────────────► PortionOfChemicalElement  (rdf:type = element IRI)
-        part_of ──────────────────► <material kitem IRI>  (same as quality_of above)
-        has_relational_quality ───► MassProportion (PMD_0020102)
-          relational_quality_of ──► PortionOfChemicalElement  (back-ref)
+        part_of ──────────────────► <material or specimen kitem IRI>  (same as quality_of above)
+        has_relational_quality ───► MassProportion (PMD_0020102)   (@reverse of towards)
+          towards (RO_0002503) ───► PortionOfChemicalElement
+          relational_quality_of ──► <material or specimen kitem IRI>  (PMD_0025999)
           specified_by_value ─────► FractionValueSpecification  (back-ref)
 ```
+
+The mass proportion follows the PMDCo test pattern "qualities_and_properties":
+it is a relational quality *of* the material (or specimen) *towards* the
+element portion. `has_relational_quality` on the element is written with
+JSON-LD `@reverse`, so the triple is `proportion towards element`.
 
 v0.3.0: `quality_of` now points to a material kitem IRI rather than an inline blank node with a label.
 Provide `material_uri` in your input to link to the real material kitem.

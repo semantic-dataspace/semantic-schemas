@@ -15,11 +15,11 @@
       "examples": ["316L Stainless Steel", "AlSi10Mg", "Inconel 718"]
     },
     "material_uri": {
-      "title": "Material Kitem URI",
-      "description": "Optional. The canonical IRI of the material kitem in the knowledge graph (e.g. 'https://my-dsms.example.com/knowledge/12345/mat-316l'). When provided, the quality_of triple points directly to this IRI so the composition is properly linked to the existing material kitem. If omitted, a local slug-based IRI is derived from material_name for standalone RDF use.",
+      "title": "Material or Specimen Kitem URI",
+      "description": "Optional. The canonical IRI of the material or specimen kitem in the knowledge graph (e.g. 'https://my-dsms.example.com/knowledge/12345/mat-316l'). When provided, the quality_of triple and every mass proportion (relational_quality_of) point directly to this IRI. If omitted, a local slug-based IRI is derived from material_name for standalone RDF use.",
       "type": "string",
       "format": "uri",
-      "x-kitem": {},
+      "x-kitem": {"ktypeIds": ["material", "specimen"]},
       "examples": [
         "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel"
       ]

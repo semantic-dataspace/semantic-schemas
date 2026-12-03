@@ -5,17 +5,21 @@
 # Full graph pattern modelled by this schema:
 #
 #   ChemicalComposition (PMD_0000551)
-#     quality_of ──────────────────────────────────────► Material kitem (IRI reference)
+#     quality_of ──────────────────────────────────────► Material or Specimen kitem (IRI reference)
 #     is_subject_of ───────────────────────────────────► ChemicalCompositionSpecification (PMD_0025002)
 #       has_member ──────────────────────────────────────► FractionValueSpecification (PMD_0025997)
 #         value                                            (numeric fraction value, xsd:double)
 #         unit                                             (UO unit IRI)
 #         element                                          (nesting helper — see note below)
 #           type                                           (PortionOf* class IRI, sets rdf:type)
-#           part_of ───────────────────────────────────► Material (same IRI as root quality_of)
-#           has_relational_quality ────────────────────► MassProportion (PMD_0020102)
-#             relational_quality_of ──────────────────► element (back-ref to this element node)
+#           part_of ───────────────────────────────────► Material/Specimen (same IRI as root quality_of)
+#           ◄── towards (RO_0002503) ── MassProportion (PMD_0020102)   (JSON key: has_relational_quality)
+#             relational_quality_of (PMD_0025999) ────► Material/Specimen (same IRI as root quality_of)
 #             specified_by_value ─────────────────────► FractionValueSpecification (back-ref)
+#
+# This follows the PMDCo test pattern "qualities_and_properties": a mass fraction is
+# a relational quality OF the material (or specimen) and points TOWARDS the portion of
+# the element.  (Before: relational_quality_of pointed to the element portion.)
 #
 # NOTE on the 'element' nesting helper:
 #   PMDCo connects a PortionOfChemicalElement to its FractionValueSpecification via
@@ -75,9 +79,11 @@
   relational_quality_of:
     "@id": "pmdco:PMD_0025999"
     "@type": "@id"
+  # Nesting key from the element portion to its mass proportion. "@reverse" makes the
+  # proportion point to the element with towards (RO_0002503), as in the PMDCo test pattern.
+  # The key name is kept for compatibility with existing payloads and UI code.
   has_relational_quality:
-    "@id": "pmdco:PMD_0025998"
-    "@type": "@id"
+    "@reverse": "http://purl.obolibrary.org/obo/RO_0002503"
   specified_by_value:
     "@id": "pmdco:PMD_0000077"  # PMD_0000077  specified_by_value
     "@type": "@id"
@@ -137,19 +143,27 @@ properties:
     readOnly: true
     default: chem-comp
 
+  conforms_to:
+    title: Conforms To
+    description: Versioned IRI of this schema; written automatically.
+    type: string
+    readOnly: true
+    const: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/chemical-composition-PMDCo-v0.3.0/schemas/chemical-composition/PMDCo/specs/schema.oold.generated.json'
+    default: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/chemical-composition-PMDCo-v0.3.0/schemas/chemical-composition/PMDCo/specs/schema.oold.generated.json'
+
   # quality_of is a kitem reference (IRI) to the Material this composition describes.
   # Using format: kitem renders a kitem selector widget in the webform.
   # The @context entry above ensures the selected kitem's IRI appears in the RDF triple.
   # Leave ktypeIds empty to allow any ktype; restrict it to your material ktype ID if needed.
   quality_of:
-    title: Material
+    title: Material or Specimen
     description: >-
-      The material this composition is a quality of.
-      Select the material kitem this composition belongs to.
+      The material, or the specimen (a state of a material), this composition is
+      a quality of. A material or specimen has at most one composition.
     type: array
     format: kitem
     x-kitem:
-      ktypeIds: [material]
+      ktypeIds: [material, specimen]
 
   is_subject_of:
     title: Composition Specification
@@ -449,15 +463,17 @@ properties:
                       readOnly: true
                       default: proportion_1
 
-                    # Back-reference to the PortionOfElement node (the enclosing element).
-                    # "parent" in $comment → backend uses ancestor_ids[-1] (the element.id).
-                    # Generates: <proportion> pmd:PMD_0025999 <element_ref>.
+                    # The bearer of the mass proportion: the material or specimen selected
+                    # in the root quality_of field ("root.quality_of" in $comment).
+                    # Generates: <proportion> pmd:PMD_0025999 <material or specimen>.
+                    # The element portion is linked with towards (RO_0002503) through the
+                    # "@reverse" has_relational_quality key above.
                     relational_quality_of:
                       title: Relational Quality Of
-                      description: Back-reference to the element reference instance.
+                      description: The material or specimen this mass proportion is a relational quality of.
                       type: string
                       readOnly: true
-                      $comment: "Must match the parent element.id; resolved from ancestor_ids."
+                      $comment: "Resolved from root.quality_of; must match the root quality_of IRI."
 
                     # Back-reference to the FractionValueSpecification (the enclosing has_member item).
                     # "grandparent" in $comment → backend uses ancestor_ids[-2] (the fraction.id).

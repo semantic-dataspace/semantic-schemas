@@ -39,8 +39,7 @@
       "@type": "@id"
     },
     "has_relational_quality": {
-      "@id": "pmdco:PMD_0025998",
-      "@type": "@id"
+      "@reverse": "http://purl.obolibrary.org/obo/RO_0002503"
     },
     "specified_by_value": {
       "@id": "pmdco:PMD_0000077",
@@ -100,14 +99,23 @@
       "readOnly": true,
       "default": "chem-comp"
     },
+    "conforms_to": {
+      "title": "Conforms To",
+      "description": "Versioned IRI of this schema; written automatically.",
+      "type": "string",
+      "readOnly": true,
+      "const": "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/chemical-composition-PMDCo-v0.3.0/schemas/chemical-composition/PMDCo/specs/schema.oold.generated.json",
+      "default": "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/chemical-composition-PMDCo-v0.3.0/schemas/chemical-composition/PMDCo/specs/schema.oold.generated.json"
+    },
     "quality_of": {
-      "title": "Material",
-      "description": "The material this composition is a quality of. Select the material kitem this composition belongs to.",
+      "title": "Material or Specimen",
+      "description": "The material, or the specimen (a state of a material), this composition is a quality of. A material or specimen has at most one composition.",
       "type": "array",
       "format": "kitem",
       "x-kitem": {
         "ktypeIds": [
-          "material"
+          "material",
+          "specimen"
         ]
       }
     },
@@ -408,10 +416,10 @@
                       },
                       "relational_quality_of": {
                         "title": "Relational Quality Of",
-                        "description": "Back-reference to the element reference instance.",
+                        "description": "The material or specimen this mass proportion is a relational quality of.",
                         "type": "string",
                         "readOnly": true,
-                        "$comment": "Must match the parent element.id; resolved from ancestor_ids."
+                        "$comment": "Resolved from root.quality_of; must match the root quality_of IRI."
                       },
                       "specified_by_value": {
                         "title": "Specified By Value",

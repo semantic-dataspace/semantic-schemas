@@ -29,7 +29,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-Fe",
-            "relational_quality_of": "elem-Fe",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-Fe"
           }
         }
@@ -50,7 +50,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-Cr",
-            "relational_quality_of": "elem-Cr",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-Cr"
           }
         }
@@ -71,7 +71,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-Ni",
-            "relational_quality_of": "elem-Ni",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-Ni"
           }
         }
@@ -92,7 +92,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-Mo",
-            "relational_quality_of": "elem-Mo",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-Mo"
           }
         }
@@ -113,7 +113,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-Mn",
-            "relational_quality_of": "elem-Mn",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-Mn"
           }
         }
@@ -134,7 +134,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-Si",
-            "relational_quality_of": "elem-Si",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-Si"
           }
         }
@@ -155,7 +155,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-N",
-            "relational_quality_of": "elem-N",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-N"
           }
         }
@@ -176,7 +176,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-C",
-            "relational_quality_of": "elem-C",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-C"
           }
         }
@@ -197,7 +197,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-P",
-            "relational_quality_of": "elem-P",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-P"
           }
         }
@@ -218,7 +218,7 @@
               "pmdco:PMD_0020102"
             ],
             "id": "prop-S",
-            "relational_quality_of": "elem-S",
+            "relational_quality_of": "https://dsms.example.com/knowledge/abc123/mat-316l-stainless-steel",
             "specified_by_value": "frac-S"
           }
         }
