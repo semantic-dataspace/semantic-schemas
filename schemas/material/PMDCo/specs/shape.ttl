@@ -11,7 +11,9 @@
 #
 # Related shapes (load alongside):
 #   chemical-composition/PMDCo/specs/shape.ttl — ChemicalComposition linked via quality_of
-#   specimen/PMDCo/specs/shape.ttl             — Specimen states linked via is_state_of
+#   specimen/PMDCo/specs/shape.ttl             — Specimen states linked via is_state_of;
+#                                                also validates the property nodes
+#                                                (physical_properties / behavioral_properties)
 
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix dsms:    <https://w3id.org/dsms/material#> .
@@ -53,9 +55,12 @@ shape:material
     ] ;
     sh:property [
         sh:path dcterms:conformsTo ;
-        sh:datatype xsd:string ;
+        # A string here is the material standard (material_standard). Specimens are
+        # typed pmdco:PMD_0000000 too (a state of a material is a material) and carry
+        # their schema IRI in dcterms:conformsTo, so an IRI is accepted as well.
+        sh:or ( [ sh:datatype xsd:string ] [ sh:nodeKind sh:IRI ] ) ;
         sh:maxCount 1 ;
-        sh:message "Material standard (dcterms:conformsTo) must be a single string when present." ;
+        sh:message "dcterms:conformsTo must be a single string (material standard) or IRI (schema) when present." ;
     ] ;
     sh:property [
         sh:path dcterms:identifier ;

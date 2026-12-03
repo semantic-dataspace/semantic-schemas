@@ -9,7 +9,7 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ---
 
-## [Unreleased] - 2026-12-02
+## [Unreleased] - 2026-12-03
 
 ### Added
 
@@ -19,6 +19,24 @@ Versions follow [Semantic Versioning](https://semver.org/):
   (`prov:specializationOf` → material type KItem) and `derived_from`
   (`prov:wasDerivedFrom` → parent lot(s)). Route steps use types, runs use lots.
 - SHACL checks for the new fields.
+- Material properties with the same structure as specimen/PMDCo:
+  `physical_properties` (`quality_of`, `RO_0000080`) and
+  `behavioral_properties` (`characteristic_of`, `RO_0000052`;
+  `has_realization`, `BFO_0000054`), values as ScalarValueSpecification
+  (`OBI_0001931`, `specifies_value_of` `OBI_0001927`, `OBI_0001937`,
+  `qudt:hasUnit`), optional `measured_in` (`OBI_0000312`). Use it for values
+  that hold for the whole material (e.g. a supplier datasheet). Values measured
+  on one state belong on a specimen.
+- Simplified input (`specs/schema.simplified.json`) and transform
+  (`specs/transform.simplified.jsonata`). The transform passes all identity
+  fields through, so existing OO-LD input still works.
+- `derived_from` also accepts specimen KItems.
+
+### Changed
+
+- SHACL: `dcterms:conformsTo` may be a string (material standard) or an IRI
+  (schema IRI of a specimen, which is also typed material). Property nodes are
+  validated by the specimen shape.
 
 ## [0.1.0] - 2026-10-15
 

@@ -1,11 +1,17 @@
 {
-  "label": "316L Tensile Bar #1",
-  "material": "https://example.materials-data.space/knowledge/material-316l",
-  "source": ["https://example.materials-data.space/knowledge/sheet-42"],
-  "physical_properties": [
-    {"type": "Thickness", "value": 3.0, "unit": "mm"},
-    {"type": "Mass",      "value": 50.3, "unit": "g"}
-  ],
+  "label": "Sintered magnet 20250301 batch 1",
+  "material": "https://example.materials-data.space/knowledge/material/eol-magnets-2102-0072",
+  "material_type": "https://example.materials-data.space/knowledge/material/ndfeb-sintered-magnet",
+  "source": ["https://example.materials-data.space/knowledge/specimen/green-compact-20250301-batch-1"],
   "specimen_form": "Bulk",
-  "surface_preparation": "SiC 800→1200 grit, 3µm diamond, OPS"
+  "properties": [
+    {"type": "Mass",         "value": 9.33, "unit": "g"},
+    {"type": "Length",       "value": 30.0, "unit": "mm"},
+    {"type": "Density",      "value": 7.50, "unit": "g/cm3",
+     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/density-batch-1"},
+    {"type": "Remanence Br", "value": 1.10, "unit": "T",
+     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/magnetic-batch-1"},
+    {"type": "Intrinsic Coercivity HcJ", "value": 1677, "unit": "kA/m",
+     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/magnetic-batch-1"}
+  ]
 }

@@ -432,14 +432,17 @@ dsmdsc:SpecificHeatCapacity       a owl:Class ; rdfs:label "Specific Heat Capaci
 #    the characterization-result vocabulary service exposes them in dropdowns.
 #    Used by the ORCHESTER magnet recycling data (hysteresisgraph, Archimedes
 #    balance, laser diffraction).
+#    Magnetic properties are PMDCo behavioral material properties
+#    (pmdco:PMD_0000005); density is pmdco:PMD_0000597; particle sizes are
+#    qualities (BFO_0000019).
 # =============================================================================
 
-dchar:Remanence             a owl:Class ; rdfs:label "Remanence Br"@en .
-dchar:NormalCoercivity      a owl:Class ; rdfs:label "Normal Coercivity HcB"@en .
-dchar:IntrinsicCoercivity   a owl:Class ; rdfs:label "Intrinsic Coercivity HcJ"@en .
-dchar:MaximumEnergyProduct  a owl:Class ; rdfs:label "Maximum Energy Product (BH)max"@en .
-dchar:Squareness            a owl:Class ; rdfs:label "Squareness SQ"@en .
-dchar:Density               a owl:Class ; rdfs:label "Density"@en .
-dchar:ParticleSizeD10       a owl:Class ; rdfs:label "Particle Size D10"@en .
-dchar:ParticleSizeD50       a owl:Class ; rdfs:label "Particle Size D50"@en .
-dchar:ParticleSizeD90       a owl:Class ; rdfs:label "Particle Size D90"@en .
+dchar:Remanence             a owl:Class ; rdfs:subClassOf pmdco:PMD_0000005 ; rdfs:label "Remanence Br"@en .
+dchar:NormalCoercivity      a owl:Class ; rdfs:subClassOf pmdco:PMD_0000005 ; rdfs:label "Normal Coercivity HcB"@en .
+dchar:IntrinsicCoercivity   a owl:Class ; rdfs:subClassOf pmdco:PMD_0000005 ; rdfs:label "Intrinsic Coercivity HcJ"@en .
+dchar:MaximumEnergyProduct  a owl:Class ; rdfs:subClassOf pmdco:PMD_0000005 ; rdfs:label "Maximum Energy Product (BH)max"@en .
+dchar:Squareness            a owl:Class ; rdfs:subClassOf pmdco:PMD_0000005 ; rdfs:label "Squareness SQ"@en .
+dchar:Density               a owl:Class ; owl:equivalentClass pmdco:PMD_0000597 ; rdfs:label "Density"@en .
+dchar:ParticleSizeD10       a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ; rdfs:label "Particle Size D10"@en .
+dchar:ParticleSizeD50       a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ; rdfs:label "Particle Size D50"@en .
+dchar:ParticleSizeD90       a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ; rdfs:label "Particle Size D90"@en .

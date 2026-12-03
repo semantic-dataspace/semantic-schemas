@@ -4,9 +4,10 @@ All schemas currently available in this repository.
 
 | Domain | Ontology | What it records | Folder |
 |---|---|---|---|
-| Chemical Composition | PMDCo | Element fractions of a material (mass%, vol%, or mol%) | [schemas/chemical-composition/PMDCo/](schemas/chemical-composition/PMDCo/) |
+| Chemical Composition | PMDCo | Element fractions of a material or specimen (mass%, vol%, or mol%) | [schemas/chemical-composition/PMDCo/](schemas/chemical-composition/PMDCo/) |
 | Chemical Composition | BWMD | Element weight fractions with min/max ranges | [schemas/chemical-composition/BWMD/](schemas/chemical-composition/BWMD/) |
-| Specimen | PMDCo | A physical specimen with its name, mass, abstract material identity (PMDCo duality), and optional link to the semi-finished product it was cut from (PROV-O) | [schemas/specimen/PMDCo/](schemas/specimen/PMDCo/) |
+| Material | PMDCo | Material identity, type and lot (designation, class, standard, supplier, form, origin, lineage) with optional material-level properties | [schemas/material/PMDCo/](schemas/material/PMDCo/) |
+| Specimen | PMDCo | A state of a material (test piece, powder batch, sintered part): material, type, source (PROV-O), form, and measured physical and behavioral properties linked to the characterization | [schemas/specimen/PMDCo/](schemas/specimen/PMDCo/) |
 | Expertise | VIVO | A person's research areas and instrument experience, using VIVO Core predicates | [schemas/expertise/VIVO/](schemas/expertise/VIVO/) |
 | Expertise | schema.org | ~~Deprecated — use Expertise (VIVO) instead~~ | [schemas/expertise/schema.org/](schemas/expertise/schema.org/) |
 | Measurement Device | PMDCo/OBI | A measurement or characterization instrument: name, manufacturer, model, and serial number | [schemas/measurement-device/PMDCo/](schemas/measurement-device/PMDCo/) |
@@ -34,7 +35,8 @@ All schemas currently available in this repository.
 | Domain | # Schemas | What it covers |
 |---|---|---|
 | `chemical-composition` | 2 | Element fractions that characterise a material |
-| `specimen` | 1 | Physical specimens with mass and composition |
+| `material` | 1 | Material identity, types and lots |
+| `specimen` | 1 | States of a material with their measured properties |
 | `expertise` | 2 | Competency profiles for materials science experts (VIVO active, schema.org deprecated) |
 | `measurement-device` | 1 | Physical measurement instruments and their calibration status |
 | `manufacturing` | 1 | Generic manufacturing step base (`generic/`) |

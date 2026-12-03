@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema.simplified.json",
+  "title": "Material (Simplified Input)",
+  "description": "User-friendly form for a material: identity, type and lineage, and optionally measured properties. Identity fields are the OO-LD field names, so OO-LD input works too. Automatically converted to PMDCo OO-LD RDF.",
+  "type": "object",
+  "required": [
+    "label"
+  ],
+  "$defs": {
+    "property": {
+      "title": "Property",
+      "type": "object",
+      "required": [
+        "type",
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Property Type",
+          "description": "Physical properties (qualities) and behavioral properties (e.g. magnetic) are sorted automatically. A class IRI is also accepted.",
+          "type": "string",
+          "examples": [
+            "Diameter",
+            "Thickness",
+            "Length",
+            "Width",
+            "Mass",
+            "Density",
+            "Particle Size D10",
+            "Particle Size D50",
+            "Particle Size D90",
+            "Surface Roughness Ra",
+            "Surface Roughness Rq",
+            "Remanence Br",
+            "Normal Coercivity HcB",
+            "Intrinsic Coercivity HcJ",
+            "Maximum Energy Product (BH)max",
+            "Squareness SQ"
+          ]
+        },
+        "value": {
+          "title": "Value",
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "Short unit (mm, um, nm, g, kg, mg, g/cm3, T, kA/m, J/m3, %), a QUDT unit IRI or a vocabulary label.",
+          "type": "string"
+        },
+        "measured_in": {
+          "title": "Measured In",
+          "description": "Optional IRI of the characterization KItem that measured this value.",
+          "x-kitem": {
+            "ktypeIds": [
+              "characterization-process"
+            ]
+          },
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  },
+  "properties": {
+    "label": {
+      "title": "Name",
+      "description": "Human-readable name for this material record (e.g. \"AA2618-T6 batch A\", \"316L stainless steel\").",
+      "type": "string",
+      "minLength": 1
+    },
+    "material_designation": {
+      "title": "Material Designation",
+      "description": "Normative designation from a material standard, e.g. AA2618-T6, 316L, Fused Silica, PMMA. This is the formal identifier of the substance.",
+      "type": "string"
+    },
+    "material_class": {
+      "title": "Material Class",
+      "description": "Broad category of this material.",
+      "type": "string",
+      "enum": [
+        "Metal",
+        "Ceramic",
+        "Polymer",
+        "Composite",
+        "Coating",
+        "Other"
+      ]
+    },
+    "material_standard": {
+      "title": "Material Standard",
+      "description": "Normative standard specifying this material, e.g. EN 573-3, ASTM B209, DIN 17223, ISO 6892-1. Multiple standards can be noted in free text.",
+      "type": "string"
+    },
+    "batch_lot": {
+      "title": "Batch / Lot ID",
+      "description": "Batch or lot identifier assigned by the supplier for traceability.",
+      "type": "string"
+    },
+    "supplier": {
+      "title": "Supplier",
+      "description": "Name of the material supplier or producer.",
+      "type": "string"
+    },
+    "material_form": {
+      "title": "Material Form",
+      "description": "Physical form of this material, e.g. \"powder\", \"sintered blocks\", \"magnet segments\", \"green compact\".",
+      "type": "string"
+    },
+    "quantity": {
+      "title": "Quantity",
+      "description": "Available or supplied amount as stated by the source, e.g. \"250 kg\", \"several 100 kg\", \"3 batches of 100 kg each\". Free text because sources mix numbers and wording.",
+      "type": "string"
+    },
+    "origin": {
+      "title": "Origin",
+      "description": "Where the material comes from, e.g. the end-of-life product it was recovered from (\"industrial motors\", \"wind turbines\") or the producing site.",
+      "type": "string"
+    },
+    "material_type": {
+      "title": "Material Type",
+      "description": "For a concrete lot or batch: the material type it is an instance of (prov:specializationOf), e.g. lot \"HD powder 20250301\" → type \"HD powder\". Process route steps use the type; manufacturing runs use the lot. Leave empty on the type itself.",
+      "x-kitem": {
+        "ktypeIds": [
+          "material"
+        ]
+      },
+      "type": "string",
+      "format": "uri"
+    },
+    "derived_from": {
+      "title": "Derived From",
+      "description": "Lot(s) or material(s) this material was made from (prov:wasDerivedFrom), e.g. sintered magnet batch 1 → anisotropic green compact batch 1. The manufacturing run that made it records the same link with its inputs and outputs; this field makes the lineage readable on the material itself.",
+      "x-kitem": {
+        "ktypeIds": [
+          "material",
+          "specimen"
+        ]
+      },
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "heat_treatment": {
+      "title": "Heat Treatment",
+      "description": "Description of the thermal processing history applied to this material, e.g. \"Solution treated 530°C/1h + aged 190°C/2h (T6 temper)\". For a full process chain, model as linked manufacturing process KItems.",
+      "type": "string"
+    },
+    "notes": {
+      "title": "Notes",
+      "description": "Free-text observations or additional provenance information.",
+      "type": "string"
+    },
+    "properties": {
+      "title": "Properties",
+      "description": "Measured properties of this material (use a specimen instead when states are tracked). Add one entry per property.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/property"
+      }
+    },
+    "physical_properties": {
+      "title": "Physical Properties",
+      "description": "Same rows as 'properties'; OO-LD rows are passed through.",
+      "type": "array"
+    },
+    "behavioral_properties": {
+      "title": "Behavioral Properties",
+      "description": "Same rows as 'properties'; OO-LD rows are passed through.",
+      "type": "array"
+    }
+  },
+  "examples": [
+    {
+      "label": "NdFeB EoL magnets 2102_0072",
+      "material_designation": "NdFeB",
+      "material_class": "Metal",
+      "supplier": "Fertig Motors GmbH",
+      "quantity": "30 kg",
+      "origin": "electric motors",
+      "batch_lot": "2102_0072",
+      "material_type": "https://my-dsms.example.com/knowledge/material/ndfeb-eol-magnet"
+    }
+  ]
+}

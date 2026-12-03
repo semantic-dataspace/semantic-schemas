@@ -1,23 +1,36 @@
 # Specimen (PMDCo)
 
-Records a **physical specimen** (its name, mass, material identity, and optional physical source)
-following the [Platform MaterialDigital Core Ontology (PMDCo)](https://w3id.org/pmd/co/) and PROV-O.
+Records a **specimen**: a state of a material at one point of its life, for
+example a test piece, a powder batch after hydrogen decrepitation or a
+sintered magnet. It holds the name, the material it is a state of, where it
+came from, and the properties measured on this state (mass, dimensions,
+density, particle size, magnetic properties, …). Follows the
+[Platform MaterialDigital Core Ontology (PMDCo)](https://w3id.org/pmd/co/) and PROV-O.
 
 <table>
 <tr><td><strong>Version</strong></td><td><code>0.7.0</code></td></tr>
 <tr><td><strong>Maturity</strong></td><td><code>draft</code></td></tr>
 <tr><td><strong>Ontology pattern</strong></td><td>
-<a href="https://github.com/materialdigital/core-ontology/tree/main/patterns/duality%20object%20material">PMDCo duality object material</a>,
+PMDCo TemporallyQualifiedContinuant and qualities/properties (as in the PMDCo
+test pattern "qualities_and_properties"),
 <a href="https://www.w3.org/TR/prov-o/">PROV-O wasDerivedFrom</a>
 </td></tr>
 <tr><td><strong>Extends</strong></td><td>—</td></tr>
 <tr><td><strong>Includes</strong></td><td>—</td></tr>
 <tr><td><strong>Transformers</strong></td><td>—</td></tr>
 </table>
-The specimen links to an existing **Material** record in the knowledge graph
-via `schema:material`. Chemical composition is a quality of the Material and
-is recorded in the Material's own graph node, following the PMDCo duality pattern
-strictly: Specimen → Material → ChemicalComposition.
+
+### Material or specimen?
+
+- A process that **adds** other matter, **separates** matter or **changes the
+  chemistry on purpose** produces a new **material**.
+- A process that only changes the form or the properties (milling, pressing,
+  sintering, heat treatment) produces a new **specimen** of the same material.
+- Each value is stored once, on the item it was measured on. The
+  characterization KItem holds the devices, conditions and raw data. A property
+  row only links to it (`measured_in`).
+- Chemical composition is a separate KItem (chemical-composition/PMDCo) that
+  points to the material or specimen.
 
 ---
 
@@ -31,7 +44,7 @@ jupyter lab docs/1_specimen_workflow.ipynb
 ```
 
 The notebook walks through all steps: fill in your data, convert to RDF,
-validate against two SHACL shapes, and inspect the result.
+validate against the SHACL shape, and inspect the result.
 
 ### Input fields
 
@@ -39,51 +52,69 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 
 ```json
 {
-  "specimen_name": "316L Tensile Bar #1",
-  "mass_value": 50.3,
-  "mass_unit": "g",
-  "material": "https://example.org/material-316l",
-  "source": "https://example.org/sheet-42"
+  "label": "Sintered magnet 20250301 batch 1",
+  "material": "https://example.materials-data.space/knowledge/material/eol-magnets-2102-0072",
+  "material_type": "https://example.materials-data.space/knowledge/material/ndfeb-sintered-magnet",
+  "source": ["https://example.materials-data.space/knowledge/specimen/green-compact-20250301-batch-1"],
+  "specimen_form": "Bulk",
+  "properties": [
+    {"type": "Mass",         "value": 9.33, "unit": "g"},
+    {"type": "Density",      "value": 7.50, "unit": "g/cm3",
+     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/density-batch-1"},
+    {"type": "Remanence Br", "value": 1.10, "unit": "T",
+     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/magnetic-batch-1"}
+  ]
 }
 ```
 
 | Field | Required | Description |
 |---|---|---|
-| `specimen_name` | yes | Name or identifier for the specimen |
-| `mass_value` | no | Mass of the specimen as a positive number |
-| `mass_unit` | no | `"g"` (gram), `"kg"` (kilogram), or `"mg"` (milligram) |
-| `material` | no | IRI of an existing material record; abstract alloy identity (PMDCo duality) |
-| `source` | no | IRI of an existing semi-finished-product record; physical piece the specimen was cut from |
+| `label` | yes | Name of the specimen |
+| `material` | no | IRI of the material KItem this specimen is a state of |
+| `material_type` | no | IRI of the material type KItem (e.g. "NdFeB sintered magnet") |
+| `source` | no | IRI(s) of the specimen(s) or material(s) this specimen was made from |
+| `temporal_start`, `temporal_end` | no | Dates (YYYY-MM-DD) this state started and ended |
+| `specimen_form` | no | `Bulk`, `Thin Film`, `Coating on Substrate`, `Cross-section`, `Powder`, `Green Compact`, `Other` |
+| `surface_preparation` | no | Free text, e.g. grinding and polishing steps |
+| `properties` | no | List of `{type, value, unit, measured_in}`, one per measured property |
+
+Property `type` labels:
+
+| Kind | Labels |
+|---|---|
+| physical (quality) | `Mass`, `Density`, `Length`, `Width`, `Thickness`, `Diameter`, `Particle Size D10`, `Particle Size D50`, `Particle Size D90`, `Surface Roughness Ra`, `Surface Roughness Rq` |
+| behavioral (magnetic) | `Remanence Br`, `Normal Coercivity HcB`, `Intrinsic Coercivity HcJ`, `Maximum Energy Product (BH)max`, `Squareness SQ` |
+
+A class IRI is also accepted as `type`. Short units: `mm`, `um`, `nm`, `g`,
+`kg`, `mg`, `g/cm3`, `T`, `kA/m`, `J/m3`, `%`; a QUDT unit IRI is also
+accepted. `measured_in` is the IRI of the characterization KItem that measured
+the value (optional).
+
+Older inputs still work: `physical_properties` (same rows as `properties`) and
+`mass_value` / `mass_unit` (deprecated).
 
 ### Convert to RDF (Python)
 
 ```bash
-pip install jsonata-python rdflib pyyaml pyshacl
+pip install semantic-schemas
 ```
 
 ```python
-import jsonata, json, yaml, rdflib, pyshacl, pathlib
+import json
+from semantic_schemas import Schema
 
-SPECIMEN = pathlib.Path(".")
-
+schema = Schema(".")                      # this folder
 simplified = json.load(open("docs/example.input.json"))
 
-# Step 1: run the transform
-expr     = open("specs/transform.simplified.jsonata").read()
-oold_doc = jsonata.Jsonata(expr).evaluate(simplified)
-
-# Step 2: convert to RDF
-context = yaml.safe_load(open("specs/schema.oold.yaml"))["@context"]
-g = rdflib.Dataset()
-g.parse(data=json.dumps({"@context": context, **oold_doc}), format="json-ld")
+oold_doc = schema.transform(simplified)   # simplified input → OO-LD
+g = schema.to_graph(simplified, base="https://example.org/")
 g.serialize(destination="output_specimen.ttl", format="turtle")
 
-# Step 3: validate against the specimen SHACL shape
-shapes = rdflib.Graph()
-shapes.parse("specs/shape.ttl")
-conforms, _, _ = pyshacl.validate(g, shacl_graph=shapes, inference="rdfs")
+conforms, violations = schema.validate(g)
 print("Conforms:", conforms)
 ```
+
+In DSMS the KItem IRI is used as the base instead of `https://example.org/`.
 
 ---
 
@@ -94,13 +125,12 @@ print("Conforms:", conforms)
 | `docs/example.input.json` | Ready-to-edit example (start here) |
 | `docs/1_specimen_workflow.ipynb` | Step-by-step notebook |
 | `specs/schema.simplified.json` | Input field reference |
-| `specs/transform.simplified.jsonata` | Converts your input to the specimen envelope + mass |
+| `specs/transform.simplified.jsonata` | Converts your input to OO-LD (specimen, properties, values) |
 | `specs/schema.oold.yaml` | Full schema definition (expert reference) |
-| `specs/shape.ttl` | SHACL validation rules (specimen node + mass) |
+| `specs/shape.ttl` | SHACL validation rules (specimen, properties, value specifications) |
 
-SHACL validation loads two shape files: the specimen shape above plus
-`chemical-composition/PMDCo/specs/shape.ttl`, mirroring the `$ref` composition
-at the schema level.
+The material schema (material/PMDCo) uses the same property block; its shape
+relies on the property shapes in `specs/shape.ttl`.
 
 ---
 
@@ -109,27 +139,35 @@ at the schema level.
 <details>
 <summary>Show the RDF graph pattern</summary>
 
-PMDCo patterns used:
-
-| Pattern | Role |
-|---|---|
-| [Duality Object / Material](https://github.com/materialdigital/core-ontology/tree/main/patterns/duality%20object%20material) | Specimen is a `bfo:Object` linked to a Material entity; composition is a quality of the Material |
-| [Material Property (Quality)](https://github.com/materialdigital/core-ontology/tree/main/patterns/material%20property%20(quality)) | How the Mass quality is quantified: value + unit in a `ScalarValueSpecification` |
-
 ```text
-Specimen  (bfo:BFO_0000030, Object)
-  rdfs:label ──────────────────────────────── name string
-  has_quality ──────────────────────────────► Mass (PMD_0020133)  [optional]
-    quality_of ────────────────────────────► Specimen  ← back-ref
-    specified_by_value ─────────────────────► ScalarValueSpecification (OBI_0001931)
-      has_specified_numeric_value ──────────── xsd:double  (> 0)
-      has_measurement_unit_label ───────────── unit IRI  (g · kg · mg)
-  schema:material ──────────────────────────► Material IRI  [optional, kitem]
-                                               (ChemicalComposition is a quality of Material)
-  prov:wasDerivedFrom ──────────────────────► Semi-finished product IRI  [optional, kitem]
-                                               (e.g. metal sheet; its schema:material gives
-                                               the alloy identity transitively)
+Specimen  (pmdco:PMD_0000000 material + pmdco:PMD_0000068 TQC)
+  rdfs:label ─────────────────────────────── name string
+  dcterms:conformsTo ─────────────────────── schema IRI
+  is_state_of (PMD_0000070) ─────────────────► Material KItem  [optional]
+  prov:specializationOf ─────────────────────► Material type KItem  [optional]
+  prov:wasDerivedFrom ───────────────────────► source specimen(s) / material(s)  [optional]
+  exists_at (BFO_0000108) ───────────────────► temporal interval  [optional]
+
+Physical property, e.g. Density (PMD_0000597)
+  quality_of (RO_0000080) ───────────────────► Specimen
+  specified_by_value (PMD_0000077) ──────────► value specification
+
+Behavioral property, e.g. dchar:Remanence (subclass of PMD_0000005)
+  characteristic_of (RO_0000052) ────────────► Specimen
+  has_realization (BFO_0000054) ─────────────► Characterization KItem  [optional]
+  specified_by_value (PMD_0000077) ──────────► value specification
+
+Value specification (OBI_0001931)
+  specifies_value_of (OBI_0001927) ──────────► the property
+  has_specified_numeric_value (OBI_0001937) ── xsd:double (> 0)
+  qudt:hasUnit ──────────────────────────────► QUDT unit IRI
+  is_specified_output_of (OBI_0000312) ──────► Characterization KItem  [optional, physical only]
 ```
+
+The property rows are written with JSON-LD `@reverse` (`physical_properties`
+is the reverse of `quality_of`, `behavioral_properties` the reverse of
+`characteristic_of`). The triples point from the property to the specimen, and
+no back-reference is needed inside a list row.
 
 </details>
 
@@ -137,7 +175,8 @@ Specimen  (bfo:BFO_0000030, Object)
 
 ## Further reading
 
-- [Material (k-type)](../../../../knowledge-types/k-types/material/specs/k-type.spec.yaml): the k-type powering the material picker
-- [Chemical Composition (PMDCo)](../../chemical-composition/PMDCo/README.md): standalone composition schema (record separately; link via the Material)
+- [Material (PMDCo)](../../material/PMDCo/README.md): material identity, type and lot; same property block
+- [Chemical Composition (PMDCo)](../../chemical-composition/PMDCo/README.md): composition of a material or specimen
+- [Characterization Generic (PMDCo)](../../characterization/generic/PMDCo/README.md): the process that measured the values
 - [OO-LD primer](../../../docs/2_oold-primer.md): how the schema format works
 - [Schema format reference](../../../docs/3_schema-format.md): for schema authors

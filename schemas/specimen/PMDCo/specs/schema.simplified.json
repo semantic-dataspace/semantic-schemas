@@ -2,17 +2,56 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schema.simplified.json",
   "title": "Specimen (Simplified Input)",
-  "description": "User-friendly form for a physical specimen: name, material, dimensions, surface prep, lifecycle state. Automatically converted to PMDCo OO-LD RDF.",
+  "description": "User-friendly form for a specimen: a state of a material (a test piece, or a stage of a process route such as a powder batch). Name, material, type, lineage, form and measured properties. Automatically converted to PMDCo OO-LD RDF.",
   "type": "object",
-  "required": ["specimen_name"],
+  "required": ["label"],
   "additionalProperties": false,
+  "$defs": {
+    "property": {
+      "title": "Property",
+      "type": "object",
+      "required": ["type", "value", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Property Type",
+          "description": "Physical properties (qualities) and behavioral properties (e.g. magnetic) are sorted automatically. A class IRI is also accepted.",
+          "type": "string",
+          "examples": [
+            "Diameter", "Thickness", "Length", "Width", "Mass", "Density",
+            "Particle Size D10", "Particle Size D50", "Particle Size D90",
+            "Surface Roughness Ra", "Surface Roughness Rq",
+            "Remanence Br", "Normal Coercivity HcB", "Intrinsic Coercivity HcJ",
+            "Maximum Energy Product (BH)max", "Squareness SQ"
+          ]
+        },
+        "value": {
+          "title": "Value",
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "Short unit (mm, um, nm, g, kg, mg, g/cm3, T, kA/m, J/m3, %), a QUDT unit IRI or a vocabulary label.",
+          "type": "string"
+        },
+        "measured_in": {
+          "title": "Measured In",
+          "description": "Optional IRI of the characterization KItem that measured this value.",
+          "x-kitem": {"ktypeIds": ["characterization-process"]},
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  },
   "properties": {
-    "specimen_name": {
+    "label": {
       "title": "Specimen Name",
-      "description": "Human-readable name, e.g. 'AA2618 disc #028 (pre-test)'.",
+      "description": "Human-readable name, e.g. 'AA2618 disc #028 (pre-test)' or 'HD powder 20250301'.",
       "type": "string",
       "minLength": 1,
-      "examples": ["316L Tensile Bar #1", "AlSi10Mg disc A3", "AA2618 disc #028 (pre-test)"]
+      "examples": ["316L Tensile Bar #1", "AlSi10Mg disc A3", "HD powder 20250301"]
     },
     "material": {
       "title": "Material",
@@ -21,24 +60,39 @@
       "type": "string",
       "format": "uri"
     },
-    "source": {
-      "title": "Source",
-      "description": "IRI of the semi-finished-product KItem this specimen was cut from (prov:wasDerivedFrom).",
-      "x-kitem": {"ktypeIds": ["semi-finished-product"]},
+    "material_type": {
+      "title": "Material Type",
+      "description": "IRI of the material type KItem this state is an instance of (prov:specializationOf).",
+      "x-kitem": {"ktypeIds": ["material"]},
       "type": "string",
       "format": "uri"
     },
-    "temporal_state": {
-      "title": "Temporal State",
-      "description": "Lifecycle stage of this specimen.",
+    "source": {
+      "title": "Source",
+      "description": "IRI(s) of the specimen(s) or material(s) this specimen was derived from (prov:wasDerivedFrom).",
+      "x-kitem": {"ktypeIds": ["semi-finished-product", "specimen", "material"]},
+      "oneOf": [
+        {"type": "string", "format": "uri"},
+        {"type": "array", "items": {"type": "string", "format": "uri"}}
+      ]
+    },
+    "temporal_start": {
+      "title": "State Start",
+      "description": "Date this specimen entered this state (YYYY-MM-DD).",
       "type": "string",
-      "enum": ["as-received", "pre-test", "post-test"]
+      "format": "date"
+    },
+    "temporal_end": {
+      "title": "State End",
+      "description": "Date this specimen left this state (YYYY-MM-DD).",
+      "type": "string",
+      "format": "date"
     },
     "specimen_form": {
       "title": "Specimen Form",
-      "description": "Geometric form of the specimen.",
+      "description": "Form of the specimen.",
       "type": "string",
-      "enum": ["Bulk", "Thin Film", "Coating on Substrate", "Cross-section", "Other"]
+      "enum": ["Bulk", "Thin Film", "Coating on Substrate", "Cross-section", "Powder", "Green Compact", "Other"]
     },
     "surface_preparation": {
       "title": "Surface Preparation",
@@ -46,52 +100,34 @@
       "type": "string",
       "examples": ["SiC 400→1200 grit, 3µm + 1µm diamond, OPS 30 min"]
     },
-    "physical_properties": {
-      "title": "Physical Properties",
-      "description": "Dimensional and physical measurements. Add one entry per property.",
+    "properties": {
+      "title": "Properties",
+      "description": "Measured properties of this state. Add one entry per property.",
       "type": "array",
       "default": [],
-      "items": {
-        "title": "Physical Property",
-        "type": "object",
-        "required": ["type", "value", "unit"],
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "title": "Property Type",
-            "type": "string",
-            "enum": [
-              "Diameter",
-              "Thickness",
-              "Length",
-              "Width",
-              "Mass",
-              "Surface Roughness Ra",
-              "Surface Roughness Rq"
-            ]
-          },
-          "value": {
-            "title": "Value",
-            "type": "number",
-            "minimum": 0
-          },
-          "unit": {
-            "title": "Unit",
-            "type": "string",
-            "enum": ["mm", "um", "nm", "g", "kg", "mg"]
-          }
-        }
-      }
+      "items": {"$ref": "#/$defs/property"}
+    },
+    "physical_properties": {
+      "title": "Physical Properties",
+      "description": "Older input name for 'properties'; still accepted.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/property"}
+    },
+    "behavioral_properties": {
+      "title": "Behavioral Properties",
+      "description": "Optional separate list for behavioral properties; 'properties' sorts them automatically.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/property"}
     },
     "mass_value": {
       "title": "Mass Value",
-      "description": "Deprecated — use physical_properties with type 'Mass' instead. Kept for backwards compatibility.",
+      "description": "Deprecated — use properties with type 'Mass' instead. Kept for backwards compatibility.",
       "type": "number",
       "exclusiveMinimum": 0
     },
     "mass_unit": {
       "title": "Mass Unit",
-      "description": "Deprecated — use physical_properties with type 'Mass' instead.",
+      "description": "Deprecated — use properties with type 'Mass' instead.",
       "type": "string",
       "enum": ["g", "kg", "mg"],
       "default": "g"
@@ -99,15 +135,26 @@
   },
   "examples": [
     {
-      "specimen_name": "AA2618 2h aged — Disc #028 (pre-test)",
-      "material": "https://my-dsms.example.com/knowledge/abc123/mat-aa2618",
-      "temporal_state": "pre-test",
+      "label": "AA2618 2h aged — Disc #028 (pre-test)",
+      "material": "https://my-dsms.example.com/knowledge/material/mat-aa2618",
       "specimen_form": "Bulk",
       "surface_preparation": "SiC 400→600→800→1200 grit, diamond 3µm + 1µm, OPS 30 min",
-      "physical_properties": [
+      "properties": [
         {"type": "Diameter",  "value": 10.0, "unit": "mm"},
         {"type": "Thickness", "value": 3.0,  "unit": "mm"},
         {"type": "Surface Roughness Ra", "value": 5.0, "unit": "nm"}
+      ]
+    },
+    {
+      "label": "Sintered magnet 20250301 batch 1",
+      "material": "https://my-dsms.example.com/knowledge/material/eol-magnets-2102-0072",
+      "material_type": "https://my-dsms.example.com/knowledge/material/ndfeb-sintered-magnet",
+      "source": ["https://my-dsms.example.com/knowledge/specimen/green-compact-20250301-batch-1"],
+      "specimen_form": "Bulk",
+      "properties": [
+        {"type": "Density", "value": 7.50, "unit": "g/cm3"},
+        {"type": "Remanence Br", "value": 1.10, "unit": "T",
+         "measured_in": "https://my-dsms.example.com/knowledge/characterization-process/magnetic-batch-1"}
       ]
     }
   ]

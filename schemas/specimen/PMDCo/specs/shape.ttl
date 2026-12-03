@@ -1,11 +1,16 @@
 # SHACL shape for the PMDCo Specimen (TemporallyQualifiedContinuant) pattern.
 #
-# v0.7.0: specimen is typed as BFO_0000030 + PMD_0000068 (TQC).
-# Material link uses PMD_0000070 (is_state_of), not schema:material.
-# Physical properties are quality nodes (RO_0000086 has_quality), each with
-# inheres_in (RO_0000052) back-ref and a ScalarValueSpecification (OBI_0001931)
-# carrying the value (OBI_0001937) and QUDT unit (qudt:hasUnit).
-# Source is now an array (prov:wasDerivedFrom, no maxCount).
+# Specimen is typed pmdco:PMD_0000000 (material) + PMD_0000068 (TQC), as in the
+# PMDCo test pattern "qualities_and_properties" (a state of a material is itself
+# a material). Material link uses PMD_0000070 (is_state_of).
+# Properties follow the same test pattern:
+#   physical property (quality)  quality_of (RO_0000080) → specimen
+#   behavioral property          characteristic_of (RO_0000052) → specimen,
+#                                has_realization (BFO_0000054) → characterization
+#   value: ScalarValueSpecification (OBI_0001931) specifies_value_of (OBI_0001927)
+#          the property, with OBI_0001937 value and qudt:hasUnit unit; the property
+#          also points to it with PMD_0000077 (specified_by_value).
+# Source is an array (prov:wasDerivedFrom, no maxCount).
 
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix obo:     <http://purl.obolibrary.org/obo/> .
@@ -20,11 +25,11 @@
 @prefix :        <https://w3id.org/pmd/co/shapes/specimen/> .
 @base            <https://w3id.org/pmd/co/shapes/specimen/> .
 
-# ── Specimen node (TQC: BFO_0000030 + PMD_0000068) ────────────────────────
+# ── Specimen node (TQC: PMD_0000000 + PMD_0000068) ─────────────────────────
 
 shape:specimen
     a sh:NodeShape ;
-    sh:targetClass <http://purl.obolibrary.org/obo/BFO_0000030> ;   # bfo:Object
+    sh:targetClass pmd:PMD_0000068 ;   # TemporallyQualifiedContinuant
     sh:property [
         sh:path dcterms:conformsTo ;
         sh:nodeKind sh:IRI ;
@@ -46,6 +51,12 @@ shape:specimen
         sh:message "material (is_state_of, PMD_0000070) must be a single IRI reference to a material k-item." ;
     ] ;
     sh:property [
+        sh:path prov:specializationOf ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "material_type (prov:specializationOf) must be a single IRI reference to a material type k-item." ;
+    ] ;
+    sh:property [
         sh:path prov:wasDerivedFrom ;
         sh:nodeKind sh:IRI ;
         sh:message "Each prov:wasDerivedFrom must be an IRI reference to a source k-item." ;
@@ -53,24 +64,59 @@ shape:specimen
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .
 
-# ── Physical property quality node (any PMDCo quality class) ──────────────
-# Targets PMD_0020133 (Mass) explicitly; other quality classes are open.
+# ── Property nodes ─────────────────────────────────────────────────────────
+# Any node that is quality_of / characteristic_of something must have exactly
+# one bearer and at most one value specification.
 
 shape:physical_property
     a sh:NodeShape ;
-    sh:targetClass pmd:PMD_0020133 ;    # Mass (most constrained quality class)
+    sh:targetSubjectsOf obo:RO_0000080 ;   # quality_of
     sh:property [
-        sh:path obo:RO_0000052 ;        # inheres_in
+        sh:path obo:RO_0000080 ;
         sh:nodeKind sh:IRI ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A physical property quality must inheres_in exactly one specimen (IRI)." ;
+        sh:message "A physical property must be quality_of (RO_0000080) exactly one specimen or material (IRI)." ;
     ] ;
     sh:property [
         sh:path pmd:PMD_0000077 ;       # specified_by_value
         sh:node shape:scalar_value_specification ;
-        sh:minCount 0 ;
         sh:maxCount 1 ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:behavioral_property
+    a sh:NodeShape ;
+    sh:targetSubjectsOf obo:RO_0000052 ;   # characteristic_of
+    sh:property [
+        sh:path obo:RO_0000052 ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A behavioral property must be characteristic_of (RO_0000052) exactly one specimen or material (IRI)." ;
+    ] ;
+    sh:property [
+        sh:path obo:BFO_0000054 ;       # has_realization
+        sh:nodeKind sh:IRI ;
+        sh:message "has_realization (BFO_0000054) must be an IRI reference to a characterization k-item." ;
+    ] ;
+    sh:property [
+        sh:path pmd:PMD_0000077 ;       # specified_by_value
+        sh:node shape:scalar_value_specification ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+# Mass is the most common property: its value specification is required.
+shape:mass
+    a sh:NodeShape ;
+    sh:targetClass pmd:PMD_0020133 ;    # Mass
+    sh:property [
+        sh:path pmd:PMD_0000077 ;
+        sh:minCount 1 ;
+        sh:message "A mass quality must have a value specification (PMD_0000077)." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .
@@ -79,19 +125,31 @@ shape:physical_property
 
 shape:scalar_value_specification
     a sh:NodeShape ;
+    sh:targetSubjectsOf obo:OBI_0001927 ;   # specifies_value_of
     sh:property [
         sh:path obo:OBI_0001937 ;       # has_specified_numeric_value
         sh:datatype xsd:double ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:minExclusive 0.0 ;
-        sh:message "Physical property value must be a positive number." ;
+        sh:message "Property value must be a positive number." ;
     ] ;
     sh:property [
         sh:path qudt:hasUnit ;          # QUDT unit IRI
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:message "Physical property unit must be a QUDT unit IRI." ;
+        sh:message "Property unit must be a QUDT unit IRI." ;
+    ] ;
+    sh:property [
+        sh:path obo:OBI_0001927 ;       # specifies_value_of
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A value specification specifies the value of exactly one property." ;
+    ] ;
+    sh:property [
+        sh:path obo:OBI_0000312 ;       # is_specified_output_of
+        sh:nodeKind sh:IRI ;
+        sh:message "is_specified_output_of (OBI_0000312) must be an IRI reference to a characterization k-item." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .

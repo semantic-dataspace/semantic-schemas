@@ -1,0 +1,129 @@
+(
+  /*
+   * Material (PMDCo): simplified JSON → OO-LD JSON
+   *
+   * All identity fields are passed through unchanged, so OO-LD input (as used
+   * before this transform existed) still works:
+   *   label (required), material_designation, material_class, material_standard,
+   *   batch_lot, supplier, material_form, quantity, origin, material_type,
+   *   derived_from, heat_treatment, notes, type, id
+   *
+   * Properties (same logic as specimen/PMDCo/specs/transform.simplified.jsonata):
+   *   properties            array  optional: [{type, value, unit, measured_in}]
+   *                                type: a label below (or a class IRI); physical and
+   *                                behavioral properties are sorted automatically
+   *   physical_properties   array  optional: same rows
+   *   behavioral_properties array  optional: same rows
+   *   Rows that already are OO-LD (with specified_by_value) are passed through.
+   *
+   * dcterms:conformsTo is not stamped here: in this schema it holds the
+   * material standard (material_standard).
+   */
+
+  $slug  := $replace($lowercase($trim(label)), /[^a-z0-9]+/, "-");
+  $matId := $exists(id) ? id : "material-" & $slug;
+
+  /* ── Property type label → class IRI ─────────────────────────────────── */
+  $physMap := {
+    "Diameter":              "pmdco:PMD_0050051",
+    "Thickness":             "pmdco:PMD_0050153",
+    "Width":                 "pmdco:PMD_0050154",
+    "Length":                "pmdco:PMD_0040001",
+    "Mass":                  "pmdco:PMD_0020133",
+    "Density":               "pmdco:PMD_0000597",
+    "Particle Size D10":     "dchar:ParticleSizeD10",
+    "Particle Size D50":     "dchar:ParticleSizeD50",
+    "Particle Size D90":     "dchar:ParticleSizeD90",
+    "Surface Roughness Ra":  "dspec:SurfaceRoughnessRa",
+    "Surface Roughness Rq":  "dspec:SurfaceRoughnessRq"
+  };
+  $behMap := {
+    "Remanence Br":                   "dchar:Remanence",
+    "Normal Coercivity HcB":          "dchar:NormalCoercivity",
+    "Intrinsic Coercivity HcJ":       "dchar:IntrinsicCoercivity",
+    "Maximum Energy Product (BH)max": "dchar:MaximumEnergyProduct",
+    "Squareness SQ":                  "dchar:Squareness"
+  };
+  $dchar := "https://w3id.org/dsms/characterization#";
+  $behClasses := [
+    "dchar:Remanence", "dchar:NormalCoercivity", "dchar:IntrinsicCoercivity",
+    "dchar:MaximumEnergyProduct", "dchar:Squareness",
+    $dchar & "Remanence", $dchar & "NormalCoercivity", $dchar & "IntrinsicCoercivity",
+    $dchar & "MaximumEnergyProduct", $dchar & "Squareness"
+  ];
+  $classOf := function($t) {
+    $lookup($physMap, $t) ? $lookup($physMap, $t)
+    : $lookup($behMap, $t) ? $lookup($behMap, $t)
+    : $t
+  };
+  $isBehavioral := function($t) { $classOf($t) in $behClasses };
+
+  $unitMap := {
+    "mm":    "http://qudt.org/vocab/unit/MilliM",
+    "um":    "http://qudt.org/vocab/unit/MicroM",
+    "nm":    "http://qudt.org/vocab/unit/NanoM",
+    "g":     "http://qudt.org/vocab/unit/GM",
+    "kg":    "http://qudt.org/vocab/unit/KiloGM",
+    "mg":    "http://qudt.org/vocab/unit/MilliGM",
+    "g/cm3": "http://qudt.org/vocab/unit/GM-PER-CentiM3",
+    "T":     "http://qudt.org/vocab/unit/T",
+    "kA/m":  "http://qudt.org/vocab/unit/KiloA-PER-M",
+    "J/m3":  "http://qudt.org/vocab/unit/J-PER-M3",
+    "%":     "http://qudt.org/vocab/unit/PERCENT"
+  };
+  $resolveUnit := function($u) { ($lookup($unitMap, $u)) ? $lookup($unitMap, $u) : $u };
+
+  $asArray := function($x) { $exists($x) ? ($type($x) = "array" ? $x : [$x]) : [] };
+
+  /* ── Collect simplified rows; keep OO-LD rows as they are ────────────── */
+  $allRows   := $append($append($asArray(properties), $asArray(physical_properties)), $asArray(behavioral_properties));
+  $simple    := $asArray($filter($allRows, function($r) { $not($exists($r.specified_by_value)) }));
+  $ooldPhys  := $asArray($filter($asArray(physical_properties), function($r) { $exists($r.specified_by_value) }));
+  $ooldBeh   := $asArray($filter($asArray(behavioral_properties), function($r) { $exists($r.specified_by_value) }));
+  $physRows  := $asArray($filter($simple, function($r) { $not($isBehavioral($r.type)) }));
+  $behRows   := $asArray($filter($simple, function($r) { $isBehavioral($r.type) }));
+
+  $svs := function($r, $rowId, $svsId, $withMeasuredIn) {(
+    $base := {
+      "type":               ["obo:OBI_0001931"],
+      "id":                 $svsId,
+      "specifies_value_of": $rowId,
+      "value":              $r.value,
+      "unit":               $resolveUnit($r.unit)
+    };
+    ($withMeasuredIn and $exists($r.measured_in))
+      ? $merge([$base, {"measured_in": $r.measured_in}])
+      : $base
+  )};
+
+  $physProps := $append($ooldPhys, $map($physRows, function($r, $i) {(
+    $rowId := "phys-prop-" & $string($i + 1) & "-" & $matId;
+    {
+      "type":               [$classOf($r.type)],
+      "id":                 $rowId,
+      "specified_by_value": $svs($r, $rowId, "phys-prop-svs-" & $string($i + 1) & "-" & $matId, true)
+    }
+  )}));
+
+  $behProps := $append($ooldBeh, $map($behRows, function($r, $i) {(
+    $rowId := "beh-prop-" & $string($i + 1) & "-" & $matId;
+    $node := {
+      "type":               [$classOf($r.type)],
+      "id":                 $rowId,
+      "specified_by_value": $svs($r, $rowId, "beh-prop-svs-" & $string($i + 1) & "-" & $matId, false)
+    };
+    $exists($r.measured_in) ? $merge([$node, {"realized_in": $r.measured_in}]) : $node
+  )}));
+
+  /* ── OO-LD output: identity fields passed through ────────────────────── */
+  $identity := $sift($, function($v, $k) {
+    $not($k in ["properties", "physical_properties", "behavioral_properties", "type", "id"])
+  });
+
+  $merge([
+    {"type": $exists(type) ? type : ["pmdco:PMD_0000000"], "id": $matId},
+    $exists($identity) ? $identity : {},
+    $count($asArray($physProps)) > 0 ? {"physical_properties": $asArray($physProps)} : {},
+    $count($asArray($behProps)) > 0 ? {"behavioral_properties": $asArray($behProps)} : {}
+  ])
+)

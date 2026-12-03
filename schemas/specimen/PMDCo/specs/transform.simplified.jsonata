@@ -4,15 +4,22 @@
    *
    * Input fields:
    *   label                string   required — specimen name (→ rdfs:label)
-   *   material             string   optional: IRI of material kitem
-   *   source               string|array  optional: IRI(s) of parent billet/specimen kitem(s)
+   *   material             string   optional: IRI of the material kitem this is a state of
+   *   material_type        string   optional: IRI of the material type kitem (prov:specializationOf)
+   *   source               string|array  optional: IRI(s) of parent specimen/material kitem(s)
    *   temporal_start       string   optional: ISO date (YYYY-MM-DD) — start of this temporal state
    *   temporal_end         string   optional: ISO date (YYYY-MM-DD) — end of this temporal state
-   *   specimen_form        string   optional: "Bulk"|"Thin Film"|...
+   *   specimen_form        string   optional: "Bulk"|"Powder"|"Green Compact"|...
    *   surface_preparation  string   optional: free text
-   *   physical_properties  array    optional: [{type, value, unit}]
+   *   properties           array    optional: [{type, value, unit, measured_in}]
+   *                                  type: a label below (or a class IRI); physical and
+   *                                  behavioral properties are sorted automatically
+   *   physical_properties  array    optional: same rows (older input name, still accepted)
+   *   behavioral_properties array   optional: same rows
    *   mass_value           number   optional: deprecated, kept for backwards compat
    *   mass_unit            string   optional: deprecated
+   *
+   * The same property logic is used in material/PMDCo/specs/transform.simplified.jsonata.
    */
 
   $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/specimen-PMDCo-v0.7.0/schemas/specimen/PMDCo/specs/schema.oold.generated.json";
@@ -21,65 +28,107 @@
   $slug   := $replace($lowercase($trim(label)), /[^a-z0-9]+/, "-");
   $specId := "specimen-" & $slug;
 
-  /* ── Property type → PMDCo quality class IRI ─────────────────────────── */
-  $typeMap := {
+  /* ── Property type label → class IRI ─────────────────────────────────── */
+  /* Physical properties: qualities (quality_of the specimen).              */
+  $physMap := {
     "Diameter":              "pmdco:PMD_0050051",
     "Thickness":             "pmdco:PMD_0050153",
     "Width":                 "pmdco:PMD_0050154",
     "Length":                "pmdco:PMD_0040001",
     "Mass":                  "pmdco:PMD_0020133",
+    "Density":               "pmdco:PMD_0000597",
+    "Particle Size D10":     "dchar:ParticleSizeD10",
+    "Particle Size D50":     "dchar:ParticleSizeD50",
+    "Particle Size D90":     "dchar:ParticleSizeD90",
     "Surface Roughness Ra":  "dspec:SurfaceRoughnessRa",
     "Surface Roughness Rq":  "dspec:SurfaceRoughnessRq"
   };
+  /* Behavioral material properties (pmdco:PMD_0000005; characteristic_of). */
+  $behMap := {
+    "Remanence Br":                   "dchar:Remanence",
+    "Normal Coercivity HcB":          "dchar:NormalCoercivity",
+    "Intrinsic Coercivity HcJ":       "dchar:IntrinsicCoercivity",
+    "Maximum Energy Product (BH)max": "dchar:MaximumEnergyProduct",
+    "Squareness SQ":                  "dchar:Squareness"
+  };
+  $dchar := "https://w3id.org/dsms/characterization#";
+  $behClasses := [
+    "dchar:Remanence", "dchar:NormalCoercivity", "dchar:IntrinsicCoercivity",
+    "dchar:MaximumEnergyProduct", "dchar:Squareness",
+    $dchar & "Remanence", $dchar & "NormalCoercivity", $dchar & "IntrinsicCoercivity",
+    $dchar & "MaximumEnergyProduct", $dchar & "Squareness"
+  ];
+  $classOf := function($t) {
+    $lookup($physMap, $t) ? $lookup($physMap, $t)
+    : $lookup($behMap, $t) ? $lookup($behMap, $t)
+    : $t
+  };
+  $isBehavioral := function($t) { $classOf($t) in $behClasses };
 
   /* ── Short unit string → full QUDT IRI ───────────────────────────────── */
-  /* Full IRIs pass through vocabulary enrichment unchanged; vocabulary      */
-  /* labels (e.g. "Millimeter (mm)") are also accepted and resolved by SDK. */
+  /* Full IRIs pass through unchanged; vocabulary labels (e.g.               */
+  /* "Millimetre (mm)") are also accepted and resolved by the SDK.          */
   $unitMap := {
-    "mm": "http://qudt.org/vocab/unit/MilliM",
-    "um": "http://qudt.org/vocab/unit/MicroM",
-    "nm": "http://qudt.org/vocab/unit/NanoM",
-    "g":  "http://qudt.org/vocab/unit/GM",
-    "kg": "http://qudt.org/vocab/unit/KiloGM",
-    "mg": "http://qudt.org/vocab/unit/MilliGM"
+    "mm":    "http://qudt.org/vocab/unit/MilliM",
+    "um":    "http://qudt.org/vocab/unit/MicroM",
+    "nm":    "http://qudt.org/vocab/unit/NanoM",
+    "g":     "http://qudt.org/vocab/unit/GM",
+    "kg":    "http://qudt.org/vocab/unit/KiloGM",
+    "mg":    "http://qudt.org/vocab/unit/MilliGM",
+    "g/cm3": "http://qudt.org/vocab/unit/GM-PER-CentiM3",
+    "T":     "http://qudt.org/vocab/unit/T",
+    "kA/m":  "http://qudt.org/vocab/unit/KiloA-PER-M",
+    "J/m3":  "http://qudt.org/vocab/unit/J-PER-M3",
+    "%":     "http://qudt.org/vocab/unit/PERCENT"
   };
   $resolveUnit := function($u) { ($lookup($unitMap, $u)) ? $lookup($unitMap, $u) : $u };
 
-  /* ── Build physical property quality nodes (PMDCo SVS pattern) ───────── */
-  $physProps := $append([], $map(physical_properties, function($p, $i) {
-    {
-      "type":       $lookup($typeMap, $p.type),
-      "id":         "phys-prop-" & $string($i + 1) & "-" & $specId,
-      "inheres_in": $specId,
-      "specified_by_value": {
-        "type":  ["obo:OBI_0001931"],
-        "id":    "phys-prop-svs-" & $string($i + 1) & "-" & $specId,
-        "value": $p.value,
-        "unit":  $resolveUnit($p.unit)
-      }
-    }
-  }));
+  $asArray := function($x) { $exists($x) ? ($type($x) = "array" ? $x : [$x]) : [] };
 
   /* ── Legacy mass block (deprecated mass_value / mass_unit) ───────────── */
-  $legacyMass := $exists(mass_value) and $not($exists(
-    physical_properties[type = "Mass"]
-  )) ? {
-    "type":       "pmdco:PMD_0020133",
-    "id":         "mass-" & $specId,
-    "inheres_in": $specId,
-    "specified_by_value": {
-      "type":  ["obo:OBI_0001931"],
-      "id":    "mass-svs-" & $specId,
-      "value": mass_value,
-      "unit":  $resolveUnit($exists(mass_unit) ? mass_unit : "g")
-    }
-  } : undefined;
+  $legacyMass := ($exists(mass_value) and $not($exists(
+    $asArray(physical_properties)[type = "Mass"]
+  )) and $not($exists($asArray(properties)[type = "Mass"])))
+    ? [{"type": "Mass", "value": mass_value, "unit": $exists(mass_unit) ? mass_unit : "g"}]
+    : [];
 
-  /* ── Merge physical_properties + legacy mass into one array ─────────── */
-  $allPhys := $append(
-    $exists($physProps) ? $physProps : [],
-    $exists($legacyMass) ? [$legacyMass] : []
-  );
+  /* ── Collect all property rows and sort them by kind ─────────────────── */
+  $rows := $append($append($append(
+    $asArray(properties), $asArray(physical_properties)), $asArray(behavioral_properties)), $legacyMass);
+  $physRows := $asArray($filter($rows, function($r) { $not($isBehavioral($r.type)) }));
+  $behRows  := $asArray($filter($rows, function($r) { $isBehavioral($r.type) }));
+
+  $svs := function($r, $rowId, $svsId, $withMeasuredIn) {(
+    $base := {
+      "type":               ["obo:OBI_0001931"],
+      "id":                 $svsId,
+      "specifies_value_of": $rowId,
+      "value":              $r.value,
+      "unit":               $resolveUnit($r.unit)
+    };
+    ($withMeasuredIn and $exists($r.measured_in))
+      ? $merge([$base, {"measured_in": $r.measured_in}])
+      : $base
+  )};
+
+  $physProps := $map($physRows, function($r, $i) {(
+    $rowId := "phys-prop-" & $string($i + 1) & "-" & $specId;
+    {
+      "type":               [$classOf($r.type)],
+      "id":                 $rowId,
+      "specified_by_value": $svs($r, $rowId, "phys-prop-svs-" & $string($i + 1) & "-" & $specId, true)
+    }
+  )});
+
+  $behProps := $map($behRows, function($r, $i) {(
+    $rowId := "beh-prop-" & $string($i + 1) & "-" & $specId;
+    $node := {
+      "type":               [$classOf($r.type)],
+      "id":                 $rowId,
+      "specified_by_value": $svs($r, $rowId, "beh-prop-svs-" & $string($i + 1) & "-" & $specId, false)
+    };
+    $exists($r.measured_in) ? $merge([$node, {"realized_in": $r.measured_in}]) : $node
+  )});
 
   /* ── Temporal interval (BFO_0000202 + instants) ─────────────────────── */
   /* Build exists_at only when at least a start date is provided.          */
@@ -112,23 +161,20 @@
   /* ── OO-LD output ────────────────────────────────────────────────────── */
   $base := {
     "conforms_to":         $schemaUri,
-    "type":                ["obo:BFO_0000030", "pmdco:PMD_0000068"],
+    "type":                ["pmdco:PMD_0000000", "pmdco:PMD_0000068"],
     "id":                  $specId,
     "label":               label,
     "material":            material,
+    "material_type":       material_type,
     "specimen_form":       specimen_form,
     "surface_preparation": surface_preparation
   };
 
-  $withSource := $exists($sourceArr)
-    ? $merge([$base, {"source": $sourceArr}])
-    : $base;
-
-  $withTemporal := $exists($temporalInterval)
-    ? $merge([$withSource, {"exists_at": $temporalInterval}])
-    : $withSource;
-
-  $exists($allPhys) and $count($allPhys) > 0
-    ? $merge([$withTemporal, {"physical_properties": $allPhys}])
-    : $withTemporal
+  $merge([
+    $base,
+    $exists($sourceArr) ? {"source": $sourceArr} : {},
+    $exists($temporalInterval) ? {"exists_at": $temporalInterval} : {},
+    $count($physRows) > 0 ? {"physical_properties": $asArray($physProps)} : {},
+    $count($behRows) > 0 ? {"behavioral_properties": $asArray($behProps)} : {}
+  ])
 )

@@ -11,6 +11,50 @@ The schema IRI encodes the minor version: `.../specimen/PMDCo/#v<MAJOR>.<MINOR>.
 
 ---
 
+## [Unreleased] - 2026-12-03
+
+Aligned with the PMDCo test pattern "qualities_and_properties".
+
+### Changed (breaking)
+
+- **Root types**: `["obo:BFO_0000030", "pmdco:PMD_0000068"]` →
+  `["pmdco:PMD_0000000", "pmdco:PMD_0000068"]`. A state of a material is
+  itself a material (PMDCo test pattern).
+- **Properties** are split by kind and point to the specimen:
+  - `physical_properties` (qualities such as mass, length, density, particle
+    size): property `quality_of` (`RO_0000080`) → specimen, written with
+    JSON-LD `@reverse`. The old `inheres_in` / `has_quality` mapping is removed.
+  - `behavioral_properties` (new; magnetic properties such as Br, HcJ,
+    (BH)max): property `characteristic_of` (`RO_0000052`) → specimen and
+    `has_realization` (`BFO_0000054`) → characterization KItem (`realized_in`).
+  - Value: ScalarValueSpecification (`OBI_0001931`) with
+    `specifies_value_of` (`OBI_0001927`) → property, `OBI_0001937` value and
+    `qudt:hasUnit` unit; `PMD_0000077` (specified_by_value) is kept.
+    Physical values may name the characterization that produced them with
+    `measured_in` (`OBI_0000312`, is_specified_output_of).
+  - Why: the DSMS save path cannot resolve back-references inside array rows,
+    so `inheres_in` was stored as a wrong IRI. `@reverse` needs no
+    back-reference.
+
+### Added
+
+- `material_type` (`prov:specializationOf`) → material type KItem.
+- `conforms_to` (`dcterms:conformsTo`, read-only, fixed to the schema IRI).
+  Before, DSMS did not store it and the shape's required check failed.
+- `specimen_form` values "Powder" and "Green Compact".
+- Simplified input: one `properties` list `[{type, value, unit, measured_in}]`;
+  physical and behavioral rows are sorted automatically. Labels such as
+  "Mass", "Density", "Particle Size D50", "Remanence Br",
+  "Intrinsic Coercivity HcJ"; units mm, um, nm, g, kg, mg, g/cm3, T, kA/m,
+  J/m3, %. `physical_properties` and `mass_value` / `mass_unit` are still
+  accepted.
+- SHACL: shapes for physical and behavioral properties and for value
+  specifications (positive value, QUDT unit IRI, at most one property).
+
+### Fixed
+
+- Simplified schema required `specimen_name`; the transform reads `label`.
+
 ## [0.7.0] - 2026-10-15
 
 ### Changed (breaking — complete schema rewrite)
