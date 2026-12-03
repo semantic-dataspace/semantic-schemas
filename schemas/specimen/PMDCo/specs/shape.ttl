@@ -4,12 +4,12 @@
 # PMDCo test pattern "qualities_and_properties" (a state of a material is itself
 # a material). Material link uses PMD_0000070 (is_state_of).
 # Properties follow the same test pattern:
-#   physical property (quality)  quality_of (RO_0000080) → specimen
-#   behavioral property          characteristic_of (RO_0000052) → specimen,
-#                                has_realization (BFO_0000054) → characterization
+#   property (quality or behavioral)  characteristic_of (RO_0000052) → specimen
 #   value: ScalarValueSpecification (OBI_0001931) specifies_value_of (OBI_0001927)
 #          the property, with OBI_0001937 value and qudt:hasUnit unit; the property
 #          also points to it with PMD_0000077 (specified_by_value).
+# Only values no characterization measured are stored here; measured values are
+# in the characterization results (validated by the characterization shapes).
 # Source is an array (prov:wasDerivedFrom, no maxCount).
 
 @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -65,28 +65,10 @@ shape:specimen
     sh:ignoredProperties ( rdf:type ) .
 
 # ── Property nodes ─────────────────────────────────────────────────────────
-# Any node that is quality_of / characteristic_of something must have exactly
-# one bearer and at most one value specification.
+# Any node that is characteristic_of something must have exactly one bearer and
+# exactly one value specification.
 
-shape:physical_property
-    a sh:NodeShape ;
-    sh:targetSubjectsOf obo:RO_0000080 ;   # quality_of
-    sh:property [
-        sh:path obo:RO_0000080 ;
-        sh:nodeKind sh:IRI ;
-        sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:message "A physical property must be quality_of (RO_0000080) exactly one specimen or material (IRI)." ;
-    ] ;
-    sh:property [
-        sh:path pmd:PMD_0000077 ;       # specified_by_value
-        sh:node shape:scalar_value_specification ;
-        sh:maxCount 1 ;
-    ] ;
-    sh:closed false ;
-    sh:ignoredProperties ( rdf:type ) .
-
-shape:behavioral_property
+shape:property
     a sh:NodeShape ;
     sh:targetSubjectsOf obo:RO_0000052 ;   # characteristic_of
     sh:property [
@@ -94,29 +76,14 @@ shape:behavioral_property
         sh:nodeKind sh:IRI ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A behavioral property must be characteristic_of (RO_0000052) exactly one specimen or material (IRI)." ;
-    ] ;
-    sh:property [
-        sh:path obo:BFO_0000054 ;       # has_realization
-        sh:nodeKind sh:IRI ;
-        sh:message "has_realization (BFO_0000054) must be an IRI reference to a characterization k-item." ;
+        sh:message "A property must be characteristic_of (RO_0000052) exactly one specimen or material (IRI)." ;
     ] ;
     sh:property [
         sh:path pmd:PMD_0000077 ;       # specified_by_value
         sh:node shape:scalar_value_specification ;
-        sh:maxCount 1 ;
-    ] ;
-    sh:closed false ;
-    sh:ignoredProperties ( rdf:type ) .
-
-# Mass is the most common property: its value specification is required.
-shape:mass
-    a sh:NodeShape ;
-    sh:targetClass pmd:PMD_0020133 ;    # Mass
-    sh:property [
-        sh:path pmd:PMD_0000077 ;
         sh:minCount 1 ;
-        sh:message "A mass quality must have a value specification (PMD_0000077)." ;
+        sh:maxCount 1 ;
+        sh:message "A property must have exactly one value specification (PMD_0000077)." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .
@@ -145,11 +112,6 @@ shape:scalar_value_specification
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
         sh:message "A value specification specifies the value of exactly one property." ;
-    ] ;
-    sh:property [
-        sh:path obo:OBI_0000312 ;       # is_specified_output_of
-        sh:nodeKind sh:IRI ;
-        sh:message "is_specified_output_of (OBI_0000312) must be an IRI reference to a characterization k-item." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .

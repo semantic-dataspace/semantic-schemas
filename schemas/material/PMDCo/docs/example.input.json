@@ -8,9 +8,8 @@
   "batch_lot": "BATCH-2024-042",
   "supplier": "Aleris International",
   "heat_treatment": "Solution treated 530°C/1h, water quenched, aged 190°C/2h",
-  "notes": "As-received rolled plate, cut into discs for nanoindentation specimens.",
+  "notes": "As-received rolled plate, cut into discs for nanoindentation specimens. Density is the datasheet value.",
   "properties": [
-    {"type": "Density", "value": 2.76, "unit": "g/cm3",
-     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/density-aa2618"}
+    {"type": "Density", "value": 2.76, "unit": "g/cm3"}
   ]
 }

@@ -5,13 +5,8 @@
   "source": ["https://example.materials-data.space/knowledge/specimen/green-compact-20250301-batch-1"],
   "specimen_form": "Bulk",
   "properties": [
-    {"type": "Mass",         "value": 9.33, "unit": "g"},
-    {"type": "Length",       "value": 30.0, "unit": "mm"},
-    {"type": "Density",      "value": 7.50, "unit": "g/cm3",
-     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/density-batch-1"},
-    {"type": "Remanence Br", "value": 1.10, "unit": "T",
-     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/magnetic-batch-1"},
-    {"type": "Intrinsic Coercivity HcJ", "value": 1677, "unit": "kA/m",
-     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/magnetic-batch-1"}
+    {"type": "Length",    "value": 30.0, "unit": "mm"},
+    {"type": "Width",     "value": 15.0, "unit": "mm"},
+    {"type": "Thickness", "value": 3.9,  "unit": "mm"}
   ]
 }

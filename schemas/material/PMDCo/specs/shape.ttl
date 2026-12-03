@@ -13,7 +13,7 @@
 #   chemical-composition/PMDCo/specs/shape.ttl — ChemicalComposition linked via quality_of
 #   specimen/PMDCo/specs/shape.ttl             — Specimen states linked via is_state_of;
 #                                                also validates the property nodes
-#                                                (physical_properties / behavioral_properties)
+#                                                (properties)
 
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix dsms:    <https://w3id.org/dsms/material#> .

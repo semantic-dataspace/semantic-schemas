@@ -19,14 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/):
   (`prov:specializationOf` → material type KItem) and `derived_from`
   (`prov:wasDerivedFrom` → parent lot(s)). Route steps use types, runs use lots.
 - SHACL checks for the new fields.
-- Material properties with the same structure as specimen/PMDCo:
-  `physical_properties` (`quality_of`, `RO_0000080`) and
-  `behavioral_properties` (`characteristic_of`, `RO_0000052`;
-  `has_realization`, `BFO_0000054`), values as ScalarValueSpecification
-  (`OBI_0001931`, `specifies_value_of` `OBI_0001927`, `OBI_0001937`,
-  `qudt:hasUnit`), optional `measured_in` (`OBI_0000312`). Use it for values
-  that hold for the whole material (e.g. a supplier datasheet). Values measured
-  on one state belong on a specimen.
+- `properties` with the same structure as specimen/PMDCo: property
+  `characteristic_of` (`RO_0000052`) → material, value as
+  ScalarValueSpecification (`OBI_0001931`, `specifies_value_of` `OBI_0001927`,
+  `OBI_0001937`, `qudt:hasUnit`). For values nobody measured in DSMS (e.g. a
+  supplier datasheet); measured values belong in the characterization
+  results.
 - Simplified input (`specs/schema.simplified.json`) and transform
   (`specs/transform.simplified.jsonata`). The transform passes all identity
   fields through, so existing OO-LD input still works.

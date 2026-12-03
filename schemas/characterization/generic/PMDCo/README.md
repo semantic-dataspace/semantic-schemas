@@ -45,11 +45,14 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 | `results` | no | Scalar measurement results (name, value, unit) |
 | `outputs` | no | IRIs of datasets or specimens produced |
 
-Measured values of a specimen or material (density, magnetic values, particle
-size, …) are stored once, as properties on that specimen or material, with
-`measured_in` pointing to this characterization (see `specimen/PMDCo`). This
-KItem holds the devices, conditions and raw data. `results` is for values that
-belong to the test itself.
+Measured values (density, magnetic values, particle size, …) are stored once,
+here in `results`. Each result is about a property of the first input: a
+quality is `quality_of` the input, a behavioral property (e.g. remanence) is
+`characteristic_of` it. The specimen or material page lists this
+characterization under "Connected items". `properties` on the specimen or
+material hold only values that no characterization measured (dimensions,
+datasheet values). Give `type_iri` to set the property class explicitly, e.g.
+`https://w3id.org/dsms/characterization#Remanence`.
 
 ---
 
@@ -81,6 +84,11 @@ Assay  (obi:OBI_0000070)
     rdfs:label   condition name
     qudt:value   xsd:double
     qudt:hasUnit unit string
+  has_specified_output (OBI_0000299) ► MeasurementDatum (IAO_0000109)  [× 0..N, results]
+    is_about (IAO_0000136) ► property node  a <property class>
+      quality_of (RO_0000080) or characteristic_of (RO_0000052) ► first input
+    has_value_specification (OBI_0001938) ► ScalarValueSpecification (OBI_0001931)
+      OBI_0001937 value;  IAO_0000039 unit
 ```
 
 `obi:Assay` (`OBI_0000070`) is the OBI class for any planned process that

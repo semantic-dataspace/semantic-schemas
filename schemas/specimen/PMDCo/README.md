@@ -3,8 +3,10 @@
 Records a **specimen**: a state of a material at one point of its life, for
 example a test piece, a powder batch after hydrogen decrepitation or a
 sintered magnet. It holds the name, the material it is a state of, where it
-came from, and the properties measured on this state (mass, dimensions,
-density, particle size, magnetic properties, …). Follows the
+came from, and values of this state that no characterization measured
+(dimensions, nominal values). Measured values (mass, density, particle size,
+magnetic properties, …) are stored in the results of the characterization.
+Follows the
 [Platform MaterialDigital Core Ontology (PMDCo)](https://w3id.org/pmd/co/) and PROV-O.
 
 <table>
@@ -26,9 +28,12 @@ test pattern "qualities_and_properties"),
   chemistry on purpose** produces a new **material**.
 - A process that only changes the form or the properties (milling, pressing,
   sintering, heat treatment) produces a new **specimen** of the same material.
-- Each value is stored once, on the item it was measured on. The
-  characterization KItem holds the devices, conditions and raw data. A property
-  row only links to it (`measured_in`).
+- Each value is stored once. A **measured** value goes into the `results` of
+  the characterization (characterization/generic/PMDCo) that has this specimen
+  as input, together with the devices, conditions and raw data. The specimen
+  page lists these characterizations under "Connected items".
+- The specimen's own `properties` hold only values that no characterization
+  measured: dimensions, nominal or datasheet values.
 - Chemical composition is a separate KItem (chemical-composition/PMDCo) that
   points to the material or specimen.
 
@@ -58,11 +63,9 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
   "source": ["https://example.materials-data.space/knowledge/specimen/green-compact-20250301-batch-1"],
   "specimen_form": "Bulk",
   "properties": [
-    {"type": "Mass",         "value": 9.33, "unit": "g"},
-    {"type": "Density",      "value": 7.50, "unit": "g/cm3",
-     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/density-batch-1"},
-    {"type": "Remanence Br", "value": 1.10, "unit": "T",
-     "measured_in": "https://example.materials-data.space/knowledge/characterization-process/magnetic-batch-1"}
+    {"type": "Length",    "value": 30.0, "unit": "mm"},
+    {"type": "Width",     "value": 15.0, "unit": "mm"},
+    {"type": "Thickness", "value": 3.9,  "unit": "mm"}
   ]
 }
 ```
@@ -76,22 +79,41 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 | `temporal_start`, `temporal_end` | no | Dates (YYYY-MM-DD) this state started and ended |
 | `specimen_form` | no | `Bulk`, `Thin Film`, `Coating on Substrate`, `Cross-section`, `Powder`, `Green Compact`, `Other` |
 | `surface_preparation` | no | Free text, e.g. grinding and polishing steps |
-| `properties` | no | List of `{type, value, unit, measured_in}`, one per measured property |
+| `properties` | no | List of `{type, value, unit}` for values no characterization measured |
 
-Property `type` labels:
+Property `type` labels (one list; in the DSMS form the "Property" column):
 
 | Kind | Labels |
 |---|---|
-| physical (quality) | `Mass`, `Density`, `Length`, `Width`, `Thickness`, `Diameter`, `Particle Size D10`, `Particle Size D50`, `Particle Size D90`, `Surface Roughness Ra`, `Surface Roughness Rq` |
+| quality | `Mass`, `Density`, `Length`, `Width`, `Thickness`, `Diameter`, `Particle Size D10`, `Particle Size D50`, `Particle Size D90`, `Surface Roughness Ra`, `Surface Roughness Rq` |
 | behavioral (magnetic) | `Remanence Br`, `Normal Coercivity HcB`, `Intrinsic Coercivity HcJ`, `Maximum Energy Product (BH)max`, `Squareness SQ` |
 
 A class IRI is also accepted as `type`. Short units: `mm`, `um`, `nm`, `g`,
 `kg`, `mg`, `g/cm3`, `T`, `kA/m`, `J/m3`, `%`; a QUDT unit IRI is also
-accepted. `measured_in` is the IRI of the characterization KItem that measured
-the value (optional).
+accepted.
 
-Older inputs still work: `physical_properties` (same rows as `properties`) and
-`mass_value` / `mass_unit` (deprecated).
+Older inputs still work: `physical_properties` and `behavioral_properties`
+(same rows as `properties`; `measured_in` is ignored) and `mass_value` /
+`mass_unit` (deprecated).
+
+### Measured values
+
+Enter them in the characterization, not here:
+
+```json
+{
+  "step_name": "Magnetic properties - Sintered magnet 20250301 batch 1",
+  "inputs": ["https://example.materials-data.space/knowledge/specimen/sintered-magnet-20250301-batch-1"],
+  "measurement_device": ["https://example.materials-data.space/knowledge/measurement-device/permagraph-c"],
+  "results": [
+    {"name": "Remanence Br", "value": 1.10, "unit": "http://qudt.org/vocab/unit/T",
+     "type_iri": "https://w3id.org/dsms/characterization#Remanence"}
+  ]
+}
+```
+
+Each result is a measurement datum about a property of the input specimen
+(see [characterization/generic/PMDCo](../../characterization/generic/PMDCo/README.md)).
 
 ### Convert to RDF (Python)
 
@@ -148,26 +170,26 @@ Specimen  (pmdco:PMD_0000000 material + pmdco:PMD_0000068 TQC)
   prov:wasDerivedFrom ───────────────────────► source specimen(s) / material(s)  [optional]
   exists_at (BFO_0000108) ───────────────────► temporal interval  [optional]
 
-Physical property, e.g. Density (PMD_0000597)
-  quality_of (RO_0000080) ───────────────────► Specimen
-  specified_by_value (PMD_0000077) ──────────► value specification
-
-Behavioral property, e.g. dchar:Remanence (subclass of PMD_0000005)
+Property, e.g. Length (PMD_0040001) or dchar:Remanence (subclass of PMD_0000005)
   characteristic_of (RO_0000052) ────────────► Specimen
-  has_realization (BFO_0000054) ─────────────► Characterization KItem  [optional]
   specified_by_value (PMD_0000077) ──────────► value specification
 
 Value specification (OBI_0001931)
   specifies_value_of (OBI_0001927) ──────────► the property
   has_specified_numeric_value (OBI_0001937) ── xsd:double (> 0)
   qudt:hasUnit ──────────────────────────────► QUDT unit IRI
-  is_specified_output_of (OBI_0000312) ──────► Characterization KItem  [optional, physical only]
+
+Measured value (in the characterization KItem, not here)
+  Characterization ─ has_specified_input (OBI_0000293) ─► Specimen
+                   ─ has_specified_output (OBI_0000299) ─► measurement datum (IAO_0000109)
+  measurement datum ─ is_about (IAO_0000136) ─► property
+                                                 quality_of / characteristic_of ─► Specimen
 ```
 
-The property rows are written with JSON-LD `@reverse` (`physical_properties`
-is the reverse of `quality_of`, `behavioral_properties` the reverse of
-`characteristic_of`). The triples point from the property to the specimen, and
-no back-reference is needed inside a list row.
+`characteristic_of` is the parent of `quality_of`, so one list holds qualities
+and behavioral properties. The rows are written with JSON-LD `@reverse`
+(`properties` is the reverse of `characteristic_of`): the triples point from
+the property to the specimen, and no back-reference is needed inside a row.
 
 </details>
 
@@ -177,6 +199,6 @@ no back-reference is needed inside a list row.
 
 - [Material (PMDCo)](../../material/PMDCo/README.md): material identity, type and lot; same property block
 - [Chemical Composition (PMDCo)](../../chemical-composition/PMDCo/README.md): composition of a material or specimen
-- [Characterization Generic (PMDCo)](../../characterization/generic/PMDCo/README.md): the process that measured the values
+- [Characterization Generic (PMDCo)](../../characterization/generic/PMDCo/README.md): the process that measured the values; holds them as results
 - [OO-LD primer](../../../docs/2_oold-primer.md): how the schema format works
 - [Schema format reference](../../../docs/3_schema-format.md): for schema authors
