@@ -11,6 +11,16 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ## [0.1.0] - 2026-11-13
 
+### Changed (draft, 2026-12-04)
+
+- Technology parameters: the value (`parameter_value`, `value` in the
+  simplified input) is required. The SHACL shape requires exactly one
+  `qudt:value`.
+- Inputs and outputs: `material` carries `x-free-text-field: label`, so the
+  form shows one "Material or name" field. Picking a material KItem fills
+  `label` with its name; typing text stores it in `label` and leaves
+  `material` empty. The graph structure is unchanged.
+
 ### Changed (draft, 2026-12-02)
 
 - `describes_process` (`process` in the simplified input) is a list: one

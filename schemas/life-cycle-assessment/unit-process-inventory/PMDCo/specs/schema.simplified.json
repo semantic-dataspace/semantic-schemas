@@ -199,7 +199,8 @@
         "type": "object",
         "required": [
           "name",
-          "category"
+          "category",
+          "value"
         ],
         "additionalProperties": false,
         "properties": {

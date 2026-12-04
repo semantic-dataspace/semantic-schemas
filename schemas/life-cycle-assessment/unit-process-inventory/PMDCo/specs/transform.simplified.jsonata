@@ -9,7 +9,7 @@
    *               description, reference, provider (IRI of supplying inventory)
    *   outputs[] : material (IRI) or name, category* (product|co_product|waste|emission|other), value*, unit*,
    *               description, reference, is_reference_flow
-   *   parameters[] : name*, category* (facility|process|operation), value, unit,
+   *   parameters[] : name*, category* (facility|process|operation), value*, unit,
    *                  description, reference
    *
    * Keywords and unit symbols are mapped to IRIs/CURIEs below; anything else

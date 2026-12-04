@@ -110,7 +110,7 @@ shape:unit_process_inventory
     sh:property [
         sh:path uplci:hasTechnologyParameter ;
         sh:node shape:technology_parameter ;
-        sh:message "Technology parameters need a name and a category." ;
+        sh:message "Technology parameters need a name, a category and a value." ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -226,8 +226,8 @@ shape:technology_parameter
         sh:message "A technology parameter must be a facility, process or operation parameter." ;
     ] ;
     sh:property [
-        sh:path qudt:value ; sh:datatype xsd:double ; sh:maxCount 1 ;
-        sh:message "Parameter value must be a single number." ;
+        sh:path qudt:value ; sh:datatype xsd:double ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A technology parameter must have exactly one numeric value." ;
     ] ;
     sh:property [
         sh:path qudt:hasUnit ; sh:nodeKind sh:IRI ; sh:maxCount 1 ;

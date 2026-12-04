@@ -330,15 +330,18 @@ properties:
           readOnly: true
           default: input
         material:
-          title: Material
-          description: Material KItem this flow consists of. Leave empty for energy, personnel or services and enter a name instead.
+          title: Material or name
+          description: Pick the material KItem this flow consists of, or type a name for energy, personnel or services (e.g. "Electricity", "Wärmeenergie").
           type: string
           format: kitem
           x-kitem:
             ktypeIds: [material]
+          # The form edits material and label in this one field: typed text is
+          # stored in label, a picked KItem fills label with its name.
+          x-free-text-field: label
         label:
-          title: Name (if no material)
-          description: e.g. "Electricity", "Wärmeenergie".
+          title: Name
+          description: Name of the flow; the material's name or the typed name.
           type: string
         category:
           title: Category
@@ -394,15 +397,18 @@ properties:
           readOnly: true
           default: output
         material:
-          title: Material
-          description: Material KItem this flow consists of. Leave empty for energy, personnel or services and enter a name instead.
+          title: Material or name
+          description: Pick the material KItem this flow consists of, or type a name for energy, personnel or services (e.g. "Electricity", "Wärmeenergie").
           type: string
           format: kitem
           x-kitem:
             ktypeIds: [material]
+          # The form edits material and label in this one field: typed text is
+          # stored in label, a picked KItem fills label with its name.
+          x-free-text-field: label
         label:
-          title: Name (if no material)
-          description: e.g. "Electricity", "Wärmeenergie".
+          title: Name
+          description: Name of the flow; the material's name or the typed name.
           type: string
         category:
           title: Category
@@ -440,7 +446,7 @@ properties:
     items:
       type: object
       title: Parameter
-      required: [type, id, parameter_label, parameter_category]
+      required: [type, id, parameter_label, parameter_category, parameter_value]
       properties:
         type:
           type: array
