@@ -13,9 +13,12 @@ Versions follow [Semantic Versioning](https://semver.org/):
 
 ### Changed (draft, 2026-12-04)
 
-- Technology parameters: the value (`parameter_value`, `value` in the
-  simplified input) is required. The SHACL shape requires exactly one
-  `qudt:value`.
+- Technology parameters: value and unit (`parameter_value`,
+  `parameter_unit`; `value`, `unit` in the simplified input) are required,
+  the category is optional. These match what the MPPM evaluation reads:
+  parameters without a value or unit are not sent, the category is not
+  used. The SHACL shape requires exactly one `qudt:value` and
+  `qudt:hasUnit` and at most one category.
 - Inputs and outputs: `material` carries `x-free-text-field: label`, so the
   form shows one "Material or name" field. Picking a material KItem fills
   `label` with its name; typing text stores it in `label` and leaves

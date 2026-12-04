@@ -941,8 +941,8 @@
           "type",
           "id",
           "parameter_label",
-          "parameter_category",
-          "parameter_value"
+          "parameter_value",
+          "parameter_unit"
         ],
         "properties": {
           "type": {

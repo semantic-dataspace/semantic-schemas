@@ -446,7 +446,7 @@ properties:
     items:
       type: object
       title: Parameter
-      required: [type, id, parameter_label, parameter_category, parameter_value]
+      required: [type, id, parameter_label, parameter_value, parameter_unit]
       properties:
         type:
           type: array
