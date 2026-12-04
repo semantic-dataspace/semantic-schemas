@@ -2,58 +2,153 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schema.simplified.json",
   "title": "Specimen (Simplified Input)",
-  "description": "A user-friendly form to describe a physical specimen: its name, mass, material identity, and optional physical source. This input is automatically converted to a standardised RDF representation following the PMDCo duality-object-material pattern and PROV-O provenance pattern.",
+  "description": "User-friendly form for a specimen: a state of a material (a test piece, or a stage of a process route such as a powder batch). Name, material, type, lineage, form and properties that no characterization measured (dimensions, nominal values). Measured values are entered in the characterization results. Automatically converted to PMDCo OO-LD RDF.",
   "type": "object",
-  "required": ["specimen_name"],
+  "required": ["label"],
   "additionalProperties": false,
+  "$defs": {
+    "property": {
+      "title": "Property",
+      "type": "object",
+      "required": ["type", "value", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Property",
+          "description": "Property label (or a class IRI). Qualities and behavioral properties (e.g. magnetic) use the same list.",
+          "type": "string",
+          "examples": [
+            "Diameter", "Thickness", "Length", "Width", "Mass", "Density",
+            "Particle Size D10", "Particle Size D50", "Particle Size D90",
+            "Surface Roughness Ra", "Surface Roughness Rq",
+            "Remanence Br", "Normal Coercivity HcB", "Intrinsic Coercivity HcJ",
+            "Maximum Energy Product (BH)max", "Squareness SQ"
+          ]
+        },
+        "value": {
+          "title": "Value",
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "title": "Unit",
+          "description": "Short unit (mm, um, nm, g, kg, mg, g/cm3, T, kA/m, J/m3, %), a QUDT unit IRI or a vocabulary label.",
+          "type": "string"
+        }
+      }
+    }
+  },
   "properties": {
-    "specimen_name": {
+    "label": {
       "title": "Specimen Name",
-      "description": "A human-readable name or identifier for the specimen. Example: '316L Tensile Bar #1', 'AlSi10Mg disc A3'.",
+      "description": "Human-readable name, e.g. 'AA2618 disc #028 (pre-test)' or 'HD powder 20250301'.",
       "type": "string",
       "minLength": 1,
-      "examples": ["316L Tensile Bar #1", "AlSi10Mg disc A3", "Inconel 718 coupon B7"]
-    },
-    "mass_value": {
-      "title": "Mass Value",
-      "description": "Optional. Mass of the specimen as a positive number. If provided, mass_unit must also be given.",
-      "type": "number",
-      "exclusiveMinimum": 0,
-      "examples": [50.3, 1.2, 250.0]
-    },
-    "mass_unit": {
-      "title": "Mass Unit",
-      "description": "Unit for the mass value. Required when mass_value is provided. Choose one of: 'g' (gram), 'kg' (kilogram), 'mg' (milligram).",
-      "type": "string",
-      "enum": ["g", "kg", "mg"],
-      "default": "g"
+      "examples": ["316L Tensile Bar #1", "AlSi10Mg disc A3", "HD powder 20250301"]
     },
     "material": {
       "title": "Material",
-      "description": "Abstract alloy or substance identity of this specimen (PMDCo duality pattern). Select an existing material record from the knowledge graph. Can be auto-populated from source when source is set.",
-      "x-kitem": {
-        "ktypeIds": ["material"]
-      },
+      "description": "IRI of the material KItem this specimen is a state of (PMDCo is_state_of).",
+      "x-kitem": {"ktypeIds": ["material"]},
+      "type": "string",
+      "format": "uri"
+    },
+    "material_type": {
+      "title": "Material Type",
+      "description": "IRI of the material type KItem this state is an instance of (prov:specializationOf).",
+      "x-kitem": {"ktypeIds": ["material"]},
       "type": "string",
       "format": "uri"
     },
     "source": {
       "title": "Source",
-      "description": "The specific semi-finished product (e.g. metal sheet) this specimen was cut or prepared from. Select an existing semi-finished-product record from the knowledge graph.",
-      "x-kitem": {
-        "ktypeIds": ["semi-finished-product"]
-      },
+      "description": "IRI(s) of the specimen(s) or material(s) this specimen was derived from (prov:wasDerivedFrom).",
+      "x-kitem": {"ktypeIds": ["semi-finished-product", "specimen", "material"]},
+      "oneOf": [
+        {"type": "string", "format": "uri"},
+        {"type": "array", "items": {"type": "string", "format": "uri"}}
+      ]
+    },
+    "temporal_start": {
+      "title": "State Start",
+      "description": "Date this specimen entered this state (YYYY-MM-DD).",
       "type": "string",
-      "format": "uri"
+      "format": "date"
+    },
+    "temporal_end": {
+      "title": "State End",
+      "description": "Date this specimen left this state (YYYY-MM-DD).",
+      "type": "string",
+      "format": "date"
+    },
+    "specimen_form": {
+      "title": "Specimen Form",
+      "description": "Form of the specimen.",
+      "type": "string",
+      "enum": ["Bulk", "Thin Film", "Coating on Substrate", "Cross-section", "Powder", "Green Compact", "Other"]
+    },
+    "surface_preparation": {
+      "title": "Surface Preparation",
+      "description": "Polishing/grinding sequence applied to the specimen surface.",
+      "type": "string",
+      "examples": ["SiC 400→1200 grit, 3µm + 1µm diamond, OPS 30 min"]
+    },
+    "properties": {
+      "title": "Properties",
+      "description": "Values of this state that no characterization measured, e.g. dimensions or nominal values. Measured values belong in the results of the characterization (characterization/generic/PMDCo). Add one entry per property.",
+      "type": "array",
+      "default": [],
+      "items": {"$ref": "#/$defs/property"}
+    },
+    "physical_properties": {
+      "title": "Physical Properties",
+      "description": "Older input name for 'properties'; still accepted.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/property"}
+    },
+    "behavioral_properties": {
+      "title": "Behavioral Properties",
+      "description": "Older input name for 'properties'; still accepted.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/property"}
+    },
+    "mass_value": {
+      "title": "Mass Value",
+      "description": "Deprecated — use properties with type 'Mass' instead. Kept for backwards compatibility.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "mass_unit": {
+      "title": "Mass Unit",
+      "description": "Deprecated — use properties with type 'Mass' instead.",
+      "type": "string",
+      "enum": ["g", "kg", "mg"],
+      "default": "g"
     }
   },
   "examples": [
     {
-      "specimen_name": "316L Tensile Bar #1",
-      "mass_value": 50.3,
-      "mass_unit": "g",
-      "material": "https://example.org/material-316l",
-      "source": "https://example.org/sheet-42"
+      "label": "AA2618 2h aged — Disc #028 (pre-test)",
+      "material": "https://my-dsms.example.com/knowledge/material/mat-aa2618",
+      "specimen_form": "Bulk",
+      "surface_preparation": "SiC 400→600→800→1200 grit, diamond 3µm + 1µm, OPS 30 min",
+      "properties": [
+        {"type": "Diameter",  "value": 10.0, "unit": "mm"},
+        {"type": "Thickness", "value": 3.0,  "unit": "mm"},
+        {"type": "Surface Roughness Ra", "value": 5.0, "unit": "nm"}
+      ]
+    },
+    {
+      "label": "Sintered magnet 20250301 batch 1",
+      "material": "https://my-dsms.example.com/knowledge/material/eol-magnets-2102-0072",
+      "material_type": "https://my-dsms.example.com/knowledge/material/ndfeb-sintered-magnet",
+      "source": ["https://my-dsms.example.com/knowledge/specimen/green-compact-20250301-batch-1"],
+      "specimen_form": "Bulk",
+      "properties": [
+        {"type": "Length",    "value": 30.0, "unit": "mm"},
+        {"type": "Width",     "value": 15.0, "unit": "mm"},
+        {"type": "Thickness", "value": 3.9,  "unit": "mm"}
+      ]
     }
   ]
 }

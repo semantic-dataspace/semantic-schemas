@@ -1,0 +1,51 @@
+(
+  /*
+   * LCA Product System (PMDCo / UPLCI): simplified JSON → OO-LD JSON
+   *
+   * Input: system_name*, system_id, description, inventories*[IRI],
+   *        reference_inventory* (IRI), functional_unit*,
+   *        reference_amount {value, unit}, background_database, route (IRI)
+   *
+   * Units: symbols map to full QUDT IRIs (the SDK resolves x-vocabulary values
+   * by full IRI or label, not by CURIE). Labels and full IRIs pass through.
+   */
+  $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/life-cycle-assessment-product-system-PMDCo-v0.1.0/schemas/life-cycle-assessment/product-system/PMDCo/specs/schema.oold.generated.json";
+
+  $database := {
+    "ecoinvent-3.8-cutoff":          "uplci:Ecoinvent_3_8_Cutoff",
+    "ecoinvent-3.8-apos":            "uplci:Ecoinvent_3_8_APOS",
+    "ecoinvent-3.8-consequential":   "uplci:Ecoinvent_3_8_Consequential",
+    "ecoinvent-3.9.1-cutoff":        "uplci:Ecoinvent_3_9_1_Cutoff",
+    "ecoinvent-3.9.1-apos":          "uplci:Ecoinvent_3_9_1_APOS",
+    "ecoinvent-3.9.1-consequential": "uplci:Ecoinvent_3_9_1_Consequential",
+    "ecoinvent-3.10-cutoff":         "uplci:Ecoinvent_3_10_Cutoff",
+    "ecoinvent-3.10-apos":           "uplci:Ecoinvent_3_10_APOS",
+    "ecoinvent-3.10-consequential":  "uplci:Ecoinvent_3_10_Consequential"
+  };
+  $uq := "http://qudt.org/vocab/unit/";
+  $unitSymbol := {
+    "kg": $uq & "KiloGM", "g": $uq & "GM", "t": $uq & "TON", "kWh": $uq & "KiloW-HR", "MJ": $uq & "MegaJ",
+    "m3": $uq & "M3", "m^3": $uq & "M3", "m2": $uq & "M2", "m^2": $uq & "M2", "piece": $uq & "NUM", "item": $uq & "NUM",
+    "uqudt:KiloGM": $uq & "KiloGM", "uqudt:NUM": $uq & "NUM"
+  };
+  $map1 := function($value, $table) {
+    $exists($value) ? ($exists($lookup($table, $value)) ? $lookup($table, $value) : $value) : undefined
+  };
+  $slug := function($s) { $replace($lowercase($trim($s)), /[^a-z0-9]+/, "-") };
+  $systemId := $exists(system_id) ? system_id : "ps-" & $slug(system_name);
+
+  {
+    "conforms_to":         $schemaUri,
+    "type":                ["uplci:ProductSystem"],
+    "id":                  $systemId,
+    "label":               system_name,
+    "description":         description,
+    "has_part":            inventories,
+    "route":               route,
+    "reference_process":   reference_inventory,
+    "functional_unit":     functional_unit,
+    "reference_amount":    reference_amount.value,
+    "reference_unit":      $map1(reference_amount.unit, $unitSymbol),
+    "background_database": $map1(background_database, $database)
+  }
+)

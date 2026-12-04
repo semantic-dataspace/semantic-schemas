@@ -2,51 +2,148 @@
   /*
    * Specimen (PMDCo): simplified JSON → OO-LD JSON
    *
-   * Input fields (see schema.simplified.json):
-   *   specimen_name  string   required
-   *   mass_value     number   optional
-   *   mass_unit      string   optional: "g" | "kg" | "mg"  (default "g")
-   *   material       string   optional: IRI of an existing material kitem
-   *   source         string   optional: IRI of an existing semi-finished-product kitem
+   * Input fields:
+   *   label                string   required — specimen name (→ rdfs:label)
+   *   material             string   optional: IRI of the material kitem this is a state of
+   *   material_type        string   optional: IRI of the material type kitem (prov:specializationOf)
+   *   source               string|array  optional: IRI(s) of parent specimen/material kitem(s)
+   *   temporal_start       string   optional: ISO date (YYYY-MM-DD) — start of this temporal state
+   *   temporal_end         string   optional: ISO date (YYYY-MM-DD) — end of this temporal state
+   *   specimen_form        string   optional: "Bulk"|"Powder"|"Green Compact"|...
+   *   surface_preparation  string   optional: free text
+   *   properties           array    optional: [{type, value, unit}]
+   *                                  type: a label below (or a class IRI)
+   *                                  Only values no characterization measured (dimensions,
+   *                                  nominal values); measured values belong in the
+   *                                  results of characterization/generic/PMDCo.
+   *   physical_properties  array    optional: same rows (older input name, still accepted)
+   *   behavioral_properties array   optional: same rows (older input name, still accepted)
+   *   measured_in in a row is ignored (older input).
+   *   mass_value           number   optional: deprecated, kept for backwards compat
+   *   mass_unit            string   optional: deprecated
    *
-   * Run with the jsonata-python CLI:
-   *   python -m jsonata -e transform.jsonata -i ../docs/example.input.json
+   * The same property logic is used in material/PMDCo/specs/transform.simplified.jsonata.
    */
 
-  $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/specimen-PMDCo-v0.3.0/schemas/specimen/PMDCo/specs/schema.oold.yaml";
-
-  /* ── Mass unit label → Unit Ontology IRI ────────────────────────────── */
-  $massUnitMap := {
-    "g":  "uo:0000021",
-    "kg": "uo:0000022",
-    "mg": "uo:0000023"
-  };
+  $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/specimen-PMDCo-v0.7.0/schemas/specimen/PMDCo/specs/schema.oold.generated.json";
 
   /* ── Node ID ─────────────────────────────────────────────────────────── */
-  $slug   := $replace($lowercase($trim(specimen_name)), /[^a-z0-9]+/, "-");
+  $slug   := $replace($lowercase($trim(label)), /[^a-z0-9]+/, "-");
   $specId := "specimen-" & $slug;
 
-  /* ── Mass quality (optional) ─────────────────────────────────────────── */
-  $massBlock := $exists(mass_value) ? {
-    "type":       "pmdco:PMD_0020133",
-    "id":         "mass-" & $specId,
-    "quality_of": $specId,
-    "specified_by_value": {
-      "type":  "obi:0001931",
-      "id":    "mass-svs-" & $specId,
-      "value": mass_value,
-      "unit":  $lookup($massUnitMap, $exists(mass_unit) ? mass_unit : "g")
+  /* ── Property label → class IRI ──────────────────────────────────────── */
+  /* Qualities and behavioral properties (subclasses of pmdco:PMD_0000005)   */
+  /* share one list; all are characteristic_of (RO_0000052) the specimen.    */
+  $typeMap := {
+    "Diameter":                       "pmdco:PMD_0050051",
+    "Thickness":                      "pmdco:PMD_0050153",
+    "Width":                          "pmdco:PMD_0050154",
+    "Length":                         "pmdco:PMD_0040001",
+    "Mass":                           "pmdco:PMD_0020133",
+    "Density":                        "pmdco:PMD_0000597",
+    "Particle Size D10":              "dchar:ParticleSizeD10",
+    "Particle Size D50":              "dchar:ParticleSizeD50",
+    "Particle Size D90":              "dchar:ParticleSizeD90",
+    "Surface Roughness Ra":           "dspec:SurfaceRoughnessRa",
+    "Surface Roughness Rq":           "dspec:SurfaceRoughnessRq",
+    "Remanence Br":                   "dchar:Remanence",
+    "Normal Coercivity HcB":          "dchar:NormalCoercivity",
+    "Intrinsic Coercivity HcJ":       "dchar:IntrinsicCoercivity",
+    "Maximum Energy Product (BH)max": "dchar:MaximumEnergyProduct",
+    "Squareness SQ":                  "dchar:Squareness"
+  };
+  $classOf := function($t) { $lookup($typeMap, $t) ? $lookup($typeMap, $t) : $t };
+
+  /* ── Short unit string → full QUDT IRI ───────────────────────────────── */
+  /* Full IRIs pass through unchanged; vocabulary labels (e.g.               */
+  /* "Millimetre (mm)") are also accepted and resolved by the SDK.          */
+  $unitMap := {
+    "mm":    "http://qudt.org/vocab/unit/MilliM",
+    "um":    "http://qudt.org/vocab/unit/MicroM",
+    "nm":    "http://qudt.org/vocab/unit/NanoM",
+    "g":     "http://qudt.org/vocab/unit/GM",
+    "kg":    "http://qudt.org/vocab/unit/KiloGM",
+    "mg":    "http://qudt.org/vocab/unit/MilliGM",
+    "g/cm3": "http://qudt.org/vocab/unit/GM-PER-CentiM3",
+    "T":     "http://qudt.org/vocab/unit/T",
+    "kA/m":  "http://qudt.org/vocab/unit/KiloA-PER-M",
+    "J/m3":  "http://qudt.org/vocab/unit/J-PER-M3",
+    "%":     "http://qudt.org/vocab/unit/PERCENT"
+  };
+  $resolveUnit := function($u) { ($lookup($unitMap, $u)) ? $lookup($unitMap, $u) : $u };
+
+  $asArray := function($x) { $exists($x) ? ($type($x) = "array" ? $x : [$x]) : [] };
+
+  /* ── Legacy mass block (deprecated mass_value / mass_unit) ───────────── */
+  $legacyMass := ($exists(mass_value) and $not($exists(
+    $asArray(physical_properties)[type = "Mass"]
+  )) and $not($exists($asArray(properties)[type = "Mass"])))
+    ? [{"type": "Mass", "value": mass_value, "unit": $exists(mass_unit) ? mass_unit : "g"}]
+    : [];
+
+  /* ── Collect all property rows (one list) ──────────────────────────── */
+  $rows := $append($append($append(
+    $asArray(properties), $asArray(physical_properties)), $asArray(behavioral_properties)), $legacyMass);
+
+  $props := $map($rows, function($r, $i) {(
+    $rowId := "property-" & $string($i + 1) & "-" & $specId;
+    {
+      "type":               $classOf($r.type),
+      "id":                 $rowId,
+      "specified_by_value": {
+        "type":               ["obo:OBI_0001931"],
+        "id":                 "property-svs-" & $string($i + 1) & "-" & $specId,
+        "specifies_value_of": $rowId,
+        "value":              $r.value,
+        "unit":               $resolveUnit($r.unit)
+      }
     }
+  )});
+
+  /* ── Temporal interval (BFO_0000202 + instants) ─────────────────────── */
+  /* Build exists_at only when at least a start date is provided.          */
+  $startInstant := $exists(temporal_start) ? {
+    "type": ["obo:BFO_0000148"],
+    "id":   $specId & "-temporal-start",
+    "instant_date": temporal_start
   } : undefined;
 
+  $endInstant := $exists(temporal_end) ? {
+    "type": ["obo:BFO_0000148"],
+    "id":   $specId & "-temporal-end",
+    "instant_date": temporal_end
+  } : undefined;
+
+  $temporalInterval := $exists($startInstant) ? $merge([
+    {
+      "type": ["obo:BFO_0000202"],
+      "id":   $specId & "-temporal-interval",
+      "has_first_instant": $startInstant
+    },
+    $exists($endInstant) ? {"has_last_instant": $endInstant} : {}
+  ]) : undefined;
+
+  /* ── Source: normalise scalar string → array ─────────────────────────── */
+  $sourceArr := $type(source) = "string" ? [source]
+              : ($exists(source) and $count(source) > 0) ? source
+              : undefined;
+
   /* ── OO-LD output ────────────────────────────────────────────────────── */
-  {
-    "conforms_to": $schemaUri,
-    "type":     "bfo:0000030",
-    "id":       $specId,
-    "label":    specimen_name,
-    "mass":     $massBlock,
-    "material": material,
-    "source":   source
-  }
+  $base := {
+    "conforms_to":         $schemaUri,
+    "type":                ["pmdco:PMD_0000000", "pmdco:PMD_0000068"],
+    "id":                  $specId,
+    "label":               label,
+    "material":            material,
+    "material_type":       material_type,
+    "specimen_form":       specimen_form,
+    "surface_preparation": surface_preparation
+  };
+
+  $merge([
+    $base,
+    $exists($sourceArr) ? {"source": $sourceArr} : {},
+    $exists($temporalInterval) ? {"exists_at": $temporalInterval} : {},
+    $count($rows) > 0 ? {"properties": $asArray($props)} : {}
+  ])
 )

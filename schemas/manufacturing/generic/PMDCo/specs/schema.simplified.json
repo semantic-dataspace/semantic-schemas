@@ -28,7 +28,8 @@
     },
     "inputs": {
       "title": "Input Material IRIs",
-      "description": "IRIs of materials consumed or used by this process. Reference existing knowledge-graph nodes.",
+      "description": "IRIs of materials or specimens (states of a material) consumed or used by this process. Reference existing knowledge-graph nodes.",
+      "x-kitem": {"ktypeIds": ["material", "specimen", "semi-finished-product"]},
       "type": "array",
       "items": {
         "title": "Input IRI",
@@ -43,7 +44,8 @@
     },
     "outputs": {
       "title": "Output Material IRIs",
-      "description": "IRIs of materials produced by this process. Reference existing knowledge-graph nodes.",
+      "description": "IRIs of materials or specimens (states of a material) produced by this process. Reference existing knowledge-graph nodes.",
+      "x-kitem": {"ktypeIds": ["material", "specimen"]},
       "type": "array",
       "items": {
         "title": "Output IRI",
@@ -71,33 +73,46 @@
         ["https://example.org/processes/pressing-of-fine-powder-batch-1"]
       ]
     },
-    "conditions": {
-      "title": "Process Conditions / Parameters",
-      "description": "Quantitative conditions under which this process is carried out (e.g. temperature, pressure, energy consumption).",
+    "device": {
+      "title": "Device IRI",
+      "description": "IRI of the production-device (or measurement-device) KItem used in this process (schema:instrument).",
+      "type": "string",
+      "format": "uri",
+      "examples": ["https://example.org/devices/jet-mill"]
+    },
+    "process_attributes": {
+      "title": "Process Attributes / Parameters",
+      "description": "Quantitative parameters and conditions for this process (e.g. temperature, pressure, hold time). Each entry becomes a PMDCo ParameterSpecification node (PMD_0000013) linked via has_process_attribute (PMD_0000009).",
       "type": "array",
       "items": {
-        "title": "Process Condition",
+        "title": "Process Parameter",
         "type": "object",
         "required": ["name"],
         "additionalProperties": false,
         "properties": {
           "name": {
             "title": "Parameter Name",
-            "description": "Name of the process condition (e.g. 'Sintering Temperature', 'Applied Pressure').",
+            "description": "Name of the process parameter (e.g. 'Sintering Temperature', 'Hold Time'). Use the full label including units in the name for qualitative notes (e.g. 'Atmosphere: Air').",
             "type": "string",
-            "examples": ["Sintering Temperature", "Energy Consumption", "Holding Time"]
+            "examples": ["Sintering Temperature", "Hold Time", "Applied Pressure", "Atmosphere: Argon"]
           },
           "value": {
             "title": "Value",
-            "description": "Numeric magnitude of the condition.",
+            "description": "Numeric magnitude of the parameter. Omit for qualitative notes (e.g. 'Atmosphere: Air').",
             "type": "number",
             "examples": [1080, 26, 4.5]
           },
           "unit": {
             "title": "Unit",
-            "description": "Unit of the value (e.g. '°C', 'MPa', 'kWh', 'h').",
+            "description": "Unit of the value: a measurement-unit vocabulary label (e.g. 'Kilowatt-hour (kWh)') or a full QUDT IRI (http://qudt.org/vocab/unit/KiloW-HR). Omit for dimensionless or qualitative parameters.",
             "type": "string",
-            "examples": ["°C", "MPa", "kWh", "h", "bar"]
+            "examples": ["Degree Celsius (°C)", "Kilowatt-hour (kWh)", "http://qudt.org/vocab/unit/HR"]
+          },
+          "type_iri": {
+            "title": "Parameter Type IRI",
+            "description": "Optional. Explicit parameter type IRI (e.g. 'https://w3id.org/dsms/process-parameter#Energy') when the name is not a process-parameter vocabulary label, e.g. 'Energy (minimum)'.",
+            "type": "string",
+            "format": "uri"
           }
         }
       },
@@ -111,9 +126,10 @@
       "inputs": ["https://example.org/materials/anisotropic-green-compacts-batch-1"],
       "outputs": ["https://example.org/materials/sintered-magnet-batch-1"],
       "preceded_by": ["https://example.org/processes/pressing-of-fine-powder-batch-1"],
-      "conditions": [
+      "process_attributes": [
         { "name": "Sintering Temperature", "value": 1080, "unit": "°C" },
-        { "name": "Energy Consumption",    "value": 26,   "unit": "kWh" }
+        { "name": "Hold Time",             "value":    4, "unit": "h"  },
+        { "name": "Atmosphere: Vacuum" }
       ]
     }
   ]

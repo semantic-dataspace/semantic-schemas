@@ -1,49 +1,35 @@
-# SHACL shape for the PMDCo Specimen pattern.
+# SHACL shape for the PMDCo Specimen (TemporallyQualifiedContinuant) pattern.
 #
-# Combines two PMDCo patterns:
-#
-#   1. Duality Object / Material
-#      https://github.com/materialdigital/core-ontology/tree/main/patterns/duality%20object%20material
-#      (no shape.ttl exists upstream; constraints here are derived from the example data)
-#      schema:material links the specimen to its abstract material identity (alloy,
-#      composition). Optional but recommended for PMDCo compliance.
-#
-#   2. Material Property (Quality): for the Mass quality + ScalarValueSpecification
-#      https://github.com/materialdigital/core-ontology/tree/main/patterns/material%20property%20(quality)
-#
-#   3. Physical provenance (PROV-O)
-#      prov:wasDerivedFrom links the specimen to the specific semi-finished product
-#      (e.g. metal sheet) it was cut or prepared from. When present, schema:material
-#      can be derived transitively via the semi-finished product's own schema:material
-#      link; the UI should offer to auto-populate it.
-#
-# Chemical composition is validated by loading this file alongside:
-#   chemical-composition/PMDCo/specs/shape.ttl
-#
-# That shape already targets pmd:PMD_0000551 (ChemicalComposition) and all its
-# sub-nodes, so no duplication is needed here.
-#
-# NOTE: Requires RDFS inference for subclass-targeted shapes (e.g. MassProportion).
-#   Pass inference="rdfs" to pyshacl.validate().
+# Specimen is typed pmdco:PMD_0000000 (material) + PMD_0000068 (TQC), as in the
+# PMDCo test pattern "qualities_and_properties" (a state of a material is itself
+# a material). Material link uses PMD_0000070 (is_state_of).
+# Properties follow the same test pattern:
+#   property (quality or behavioral)  characteristic_of (RO_0000052) → specimen
+#   value: ScalarValueSpecification (OBI_0001931) specifies_value_of (OBI_0001927)
+#          the property, with OBI_0001937 value and qudt:hasUnit unit; the property
+#          also points to it with PMD_0000077 (specified_by_value).
+# Only values no characterization measured are stored here; measured values are
+# in the characterization results (validated by the characterization shapes).
+# Source is an array (prov:wasDerivedFrom, no maxCount).
 
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix obo:     <http://purl.obolibrary.org/obo/> .
 @prefix pmd:     <https://w3id.org/pmd/co/> .
 @prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix schema:  <https://schema.org/> .
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 @prefix shape:   <https://w3id.org/pmd/co/shapes/specimen/> .
 @prefix :        <https://w3id.org/pmd/co/shapes/specimen/> .
 @base            <https://w3id.org/pmd/co/shapes/specimen/> .
 
-# ── Specimen node (Duality Object / Material pattern) ──────────────────────
+# ── Specimen node (TQC: PMD_0000000 + PMD_0000068) ─────────────────────────
 
 shape:specimen
     a sh:NodeShape ;
-    sh:targetClass <http://purl.obolibrary.org/obo/BFO_0000030> ;   # bfo:Object
+    sh:targetClass pmd:PMD_0000068 ;   # TemporallyQualifiedContinuant
     sh:property [
         sh:path dcterms:conformsTo ;
         sh:nodeKind sh:IRI ;
@@ -59,62 +45,73 @@ shape:specimen
         sh:message "A Specimen must have exactly one rdfs:label." ;
     ] ;
     sh:property [
-        sh:path schema:material ;
+        sh:path pmd:PMD_0000070 ;   # is_state_of
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:message "schema:material must be a single IRI reference to a material k-item." ;
+        sh:message "material (is_state_of, PMD_0000070) must be a single IRI reference to a material k-item." ;
+    ] ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "material_type (prov:specializationOf) must be a single IRI reference to a material type k-item." ;
     ] ;
     sh:property [
         sh:path prov:wasDerivedFrom ;
         sh:nodeKind sh:IRI ;
-        sh:maxCount 1 ;
-        sh:message "prov:wasDerivedFrom must be a single IRI reference to a semi-finished-product k-item." ;
+        sh:message "Each prov:wasDerivedFrom must be an IRI reference to a source k-item." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .
 
-# ── Mass quality (Material Property / Quality pattern) ─────────────────────
+# ── Property nodes ─────────────────────────────────────────────────────────
+# Any node that is characteristic_of something must have exactly one bearer and
+# exactly one value specification.
 
-shape:mass_quality
+shape:property
     a sh:NodeShape ;
-    sh:targetClass pmd:PMD_0020133 ;    # Mass
+    sh:targetSubjectsOf obo:RO_0000052 ;   # characteristic_of
     sh:property [
-        sh:path obo:RO_0000080 ;        # quality_of
+        sh:path obo:RO_0000052 ;
         sh:nodeKind sh:IRI ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A Mass quality must be quality_of exactly one specimen (referenced by IRI)." ;
+        sh:message "A property must be characteristic_of (RO_0000052) exactly one specimen or material (IRI)." ;
     ] ;
     sh:property [
         sh:path pmd:PMD_0000077 ;       # specified_by_value
-        sh:node shape:mass_scalar_value_specification ;
-        sh:minCount 0 ;
+        sh:node shape:scalar_value_specification ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
+        sh:message "A property must have exactly one value specification (PMD_0000077)." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .
 
-shape:mass_scalar_value_specification
+# ── ScalarValueSpecification (OBI_0001931) ─────────────────────────────────
+
+shape:scalar_value_specification
     a sh:NodeShape ;
-    sh:description "A ScalarValueSpecification for mass must carry a positive numeric value and one of the accepted mass unit IRIs." ;
+    sh:targetSubjectsOf obo:OBI_0001927 ;   # specifies_value_of
     sh:property [
         sh:path obo:OBI_0001937 ;       # has_specified_numeric_value
         sh:datatype xsd:double ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:minExclusive 0.0 ;
-        sh:message "Mass value must be a positive number." ;
+        sh:message "Property value must be a positive number." ;
     ] ;
     sh:property [
-        sh:path obo:IAO_0000039 ;       # has_measurement_unit_label
-        sh:minCount 1 ;
+        sh:path qudt:hasUnit ;          # QUDT unit IRI
+        sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:in (
-            <http://purl.obolibrary.org/obo/UO_0000021>   # gram
-            <http://purl.obolibrary.org/obo/UO_0000022>   # kilogram
-            <http://purl.obolibrary.org/obo/UO_0000023>   # milligram
-        ) ;
-        sh:message "Mass unit must be UO_0000021 (g), UO_0000022 (kg), or UO_0000023 (mg)." ;
+        sh:message "Property unit must be a QUDT unit IRI." ;
+    ] ;
+    sh:property [
+        sh:path obo:OBI_0001927 ;       # specifies_value_of
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A value specification specifies the value of exactly one property." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .

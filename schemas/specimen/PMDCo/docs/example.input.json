@@ -1,7 +1,12 @@
 {
-  "specimen_name": "316L Tensile Bar #1",
-  "mass_value": 50.3,
-  "mass_unit": "g",
-  "material": "https://example.org/material-316l",
-  "source": "https://example.org/sheet-42"
+  "label": "Sintered magnet 20250301 batch 1",
+  "material": "https://example.materials-data.space/knowledge/material/eol-magnets-2102-0072",
+  "material_type": "https://example.materials-data.space/knowledge/material/ndfeb-sintered-magnet",
+  "source": ["https://example.materials-data.space/knowledge/specimen/green-compact-20250301-batch-1"],
+  "specimen_form": "Bulk",
+  "properties": [
+    {"type": "Length",    "value": 30.0, "unit": "mm"},
+    {"type": "Width",     "value": 15.0, "unit": "mm"},
+    {"type": "Thickness", "value": 3.9,  "unit": "mm"}
+  ]
 }

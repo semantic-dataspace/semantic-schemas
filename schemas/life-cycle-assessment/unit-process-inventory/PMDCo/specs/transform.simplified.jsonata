@@ -1,0 +1,119 @@
+(
+  /*
+   * Unit Process Inventory (PMDCo / UPLCI, minimal profile): simplified JSON → OO-LD JSON
+   *
+   * Input (see schema.simplified.json):
+   *   inventory_name*, inventory_id, description, process (IRI), geography*,
+   *   date_compiled, access_rights* (public|restricted|confidential), data_owner (IRI),
+   *   inputs[]  : material (IRI) or name, category* (material|energy|personnel|service), value*, unit*,
+   *               description, reference, provider (IRI of supplying inventory)
+   *   outputs[] : material (IRI) or name, category* (product|co_product|waste|emission|other), value*, unit*,
+   *               description, reference, is_reference_flow
+   *   parameters[] : name*, category (facility|process|operation), value*, unit*,
+   *                  description, reference
+   *
+   * Keywords and unit symbols are mapped to IRIs/CURIEs below; anything else
+   * (full IRIs, CURIEs, vocabulary labels) is passed through unchanged.
+   */
+
+  $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/life-cycle-assessment-unit-process-inventory-PMDCo-v0.1.0/schemas/life-cycle-assessment/unit-process-inventory/PMDCo/specs/schema.oold.generated.json";
+
+  $inputCategory := {
+    "material":  "uplci:MaterialInput",
+    "energy":    "uplci:EnergyInput",
+    "personnel": "uplci:PersonnelInput",
+    "service":   "uplci:ServiceInput"
+  };
+  $outputCategory := {
+    "product":    "uplci:ProductOutput",
+    "co_product": "uplci:CoProductOutput",
+    "waste":      "uplci:WasteOutput",
+    "emission":   "uplci:EmissionOutput",
+    "other":      "uplci:OtherOutput"
+  };
+  $parameterCategory := {
+    "facility":  "uplci:FacilityParameter",
+    "process":   "uplci:ProcessParameter",
+    "operation": "uplci:OperationParameter"
+  };
+  $accessRights := {
+    "public":       "accr:PUBLIC",
+    "restricted":   "accr:RESTRICTED",
+    "confidential": "accr:NON_PUBLIC"
+  };
+  /* Full QUDT IRIs — must match what the measurement-unit vocabulary service returns
+     as option keys so the form vocabulary select can resolve them on load. */
+  $uq := "http://qudt.org/vocab/unit/";
+  $du := "https://w3id.org/dsms/unit/";
+  $unitSymbol := {
+    "kg": $uq&"KiloGM", "g": $uq&"GM", "mg": $uq&"MilliGM", "t": $uq&"TON",
+    "kWh": $uq&"KiloW-HR", "MWh": $uq&"MegaW-HR", "MJ": $uq&"MegaJ", "GJ": $uq&"GigaJ",
+    "kJ": $uq&"KiloJ", "J": $uq&"J",
+    "m3": $uq&"M3", "m^3": $uq&"M3", "l": $uq&"L", "L": $uq&"L", "ml": $uq&"MilliL",
+    "m2": $uq&"M2", "m^2": $uq&"M2", "m²": $uq&"M2", "cm2": $uq&"CentiM2", "cm^2": $uq&"CentiM2",
+    "m": $uq&"M", "cm": $uq&"CentiM", "mm": $uq&"MilliM",
+    "h": $uq&"HR", "min": $uq&"MIN", "s": $uq&"SEC", "d": $uq&"DAY", "a": $uq&"YR",
+    "piece": $uq&"NUM", "item": $uq&"NUM", "pcs": $uq&"NUM",
+    "%": $uq&"PERCENT",
+    "kg/h": $uq&"KiloGM-PER-HR", "kg/d": $uq&"KiloGM-PER-DAY",
+    "l/h": $uq&"L-PER-HR", "m3/h": $uq&"M3-PER-HR",
+    "kg/m3": $uq&"KiloGM-PER-M3", "kg/m^3": $uq&"KiloGM-PER-M3", "kg/m": $uq&"KiloGM-PER-M",
+    "°C": $uq&"DEG_C", "K": $uq&"K", "bar": $uq&"BAR", "MPa": $uq&"MegaPA",
+    "cm²": $uq&"CentiM2", "m³": $uq&"M3", "m³/h": $uq&"M3-PER-HR",
+    "h/a": $uq&"HR-PER-YR", "EUR": $uq&"CCY_EUR", "€": $uq&"CCY_EUR",
+    "d/a": $du&"DAY-PER-YR", "h/d": $du&"HR-PER-DAY", "EUR/a": $du&"CCY_EUR-PER-YR", "€/a": $du&"CCY_EUR-PER-YR"
+  };
+
+  $map1 := function($value, $table) {
+    $exists($value) ? ($exists($lookup($table, $value)) ? $lookup($table, $value) : $value) : undefined
+  };
+  $pad2 := function($i) { $pad($string($i + 1), -2, "0") };
+  $slug := function($s) { $replace($lowercase($trim($s)), /[^a-z0-9]+/, "-") };
+
+  $inventoryId := $exists(inventory_id) ? inventory_id : "upi-" & $slug(inventory_name);
+
+  $exchange := function($e, $i, $direction, $categories) {
+    {
+      "type":              ["uplci:Exchange"],
+      "id":                $inventoryId & "-" & $direction & "-" & $pad2($i),
+      "material":          $e.material,
+      "label":             $e.name,
+      "category":          $map1($e.category, $categories),
+      "is_reference_flow": $e.is_reference_flow = true ? true : undefined,
+      "amount":            $e.value,
+      "unit":              $map1($e.unit, $unitSymbol),
+      "description":       $e.description,
+      "source_note":       $e.reference,
+      "provider":          $e.provider
+    }
+  };
+
+  $parameter := function($p, $i) {
+    {
+      "type":               ["pmdco:PMD_0000013"],
+      "id":                 $inventoryId & "-param-" & $pad2($i),
+      "parameter_label":    $p.name,
+      "parameter_category": $map1($p.category, $parameterCategory),
+      "parameter_value":    $p.value,
+      "parameter_unit":     $map1($p.unit, $unitSymbol),
+      "description":        $p.description,
+      "source_note":        $p.reference
+    }
+  };
+
+  {
+    "conforms_to":           $schemaUri,
+    "type":                  ["uplci:UnitProcessInventory"],
+    "id":                    $inventoryId,
+    "label":                 inventory_name,
+    "description":           description,
+    "describes_process":     $exists(process) ? $append([], process) : undefined,
+    "geography":             geography,
+    "date_compiled":         date_compiled,
+    "access_rights":         $map1(access_rights, $accessRights),
+    "publisher":             data_owner,
+    "inputs":                [$map(inputs,  function($e, $i) { $exchange($e, $i, "in",  $inputCategory)  })],
+    "outputs":               [$map(outputs, function($e, $i) { $exchange($e, $i, "out", $outputCategory) })],
+    "technology_parameters": [$map(parameters, $parameter)]
+  }
+)

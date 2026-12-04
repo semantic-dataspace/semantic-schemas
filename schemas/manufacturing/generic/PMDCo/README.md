@@ -5,7 +5,7 @@ materials, position in a process chain, and quantitative conditions) following t
 [Platform MaterialDigital Core Ontology (PMDCo)](https://w3id.org/pmd/co/).
 
 <table>
-<tr><td><strong>Version</strong></td><td><code>0.2.1</code></td></tr>
+<tr><td><strong>Version</strong></td><td><code>0.3.0</code></td></tr>
 <tr><td><strong>Maturity</strong></td><td><code>draft</code></td></tr>
 <tr><td><strong>Ontology pattern</strong></td><td>
 <a href="https://github.com/materialdigital/core-ontology/tree/main/patterns/input%20and%20output%20of%20processes">PMDCo input and output of processes</a>
@@ -38,9 +38,10 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
   "inputs":       ["https://example.org/materials/anisotropic-green-compacts-batch-1"],
   "outputs":      ["https://example.org/materials/sintered-magnet-batch-1"],
   "preceded_by":  ["https://example.org/processes/pressing-of-fine-powder-batch-1"],
-  "conditions": [
-    { "name": "Sintering Temperature", "value": 1080, "unit": "°C" },
-    { "name": "Energy Consumption",    "value": 26,   "unit": "kWh" }
+  "device":       "https://example.org/devices/sintering-furnace",
+  "process_attributes": [
+    { "name": "Temperature", "value": 1080, "unit": "Degree Celsius (°C)" },
+    { "name": "Energy",      "value": 26,   "unit": "Kilowatt-hour (kWh)" }
   ]
 }
 ```
@@ -49,13 +50,15 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 |---|---|---|
 | `process_name` | yes | Human-readable process name |
 | `description` | no | Free-text description of what the process does |
-| `inputs` | no | IRIs of input materials (existing knowledge-graph nodes) |
-| `outputs` | no | IRIs of output materials (existing knowledge-graph nodes) |
+| `inputs` | no | IRIs of input materials or specimens (existing knowledge-graph nodes) |
+| `outputs` | no | IRIs of output materials or specimens (existing knowledge-graph nodes) |
 | `preceded_by` | no | IRIs of immediately preceding process nodes |
-| `conditions` | no | List of quantitative process parameters |
-| `conditions[].name` | yes (per entry) | Parameter name (e.g. `"Sintering Temperature"`) |
-| `conditions[].value` | no | Numeric value |
-| `conditions[].unit` | no | Unit string (e.g. `"°C"`, `"kWh"`) |
+| `device` | no | IRI of the production device used (`schema:instrument`) |
+| `process_attributes` | no | List of quantitative process parameters |
+| `process_attributes[].name` | yes (per entry) | Parameter name; a process-parameter vocabulary label (e.g. `"Temperature"`, `"Energy"`) resolves to the parameter IRI |
+| `process_attributes[].type_iri` | no | Explicit parameter type IRI when the name is not a vocabulary label |
+| `process_attributes[].value` | no | Numeric value |
+| `process_attributes[].unit` | no | Measurement-unit vocabulary label or full QUDT IRI |
 | `process_id` | no | Custom IRI slug (auto-derived from `process_name` if omitted) |
 
 ### Convert to RDF (Python)
@@ -117,9 +120,10 @@ PMDCo pattern used: **Input and Output of Processes**
 ManufacturingProcess  (pmdco:PMD_0000029)
   rdfs:label ───────────────────────────── name string
   rdfs:comment ─────────────────────────── description string  (optional)
-  has_specified_input  (OBI_0000293) ────► Material IRI  [× 0..N]
-  has_specified_output (OBI_0000299) ────► Material IRI  [× 0..N]
+  has_specified_input  (OBI_0000293) ────► Material / Specimen IRI  [× 0..N]
+  has_specified_output (OBI_0000299) ────► Material / Specimen IRI  [× 0..N]
   preceded_by          (BFO_0000062) ────► ManufacturingProcess IRI  [× 0..N]
+  schema:instrument ───────────────────► Device IRI  [× 0..1]
   has_process_condition (PMD_0000016) ───► ProcessCondition (PMD_0000013)  [× 0..N]
     rdfs:label ──────── parameter name
     qudt:value ──────── xsd:double
@@ -134,6 +138,17 @@ Key decisions:
   earlier data, providing a single canonical ontology reference.
 - `preceded_by` (`BFO_0000062`) expresses ordering in the process chain without
   requiring a separate workflow wrapper node.
+- `device` uses `schema:instrument` (the object that helped the agent perform the
+  action). Use it for production devices; characterization steps keep
+  `measurement_device` (`chameo:usesInstrument`).
+- Process routes and runs: the same schema describes a route step (type level:
+  inputs/outputs are material *types*) and a run of that step (inputs/outputs are
+  material *lots* or specimens). See `material/PMDCo` (`material_type`,
+  `derived_from`) and `workflow/OBI` for the ordered route.
+- Material or specimen as output: a step that adds or separates matter, or
+  changes the chemistry on purpose, outputs a new material. A step that only
+  changes form or properties outputs a specimen (a new state of the same
+  material, `specimen/PMDCo`).
 - `ProcessCondition` nodes (`PMD_0000013`) carry quantitative parameters via QUDT
   `value` / `hasUnit`, consistent with QUDT usage already present in PMDCo data.
 

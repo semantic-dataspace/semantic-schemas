@@ -1,0 +1,103 @@
+(
+  /*
+   * Material (PMDCo): simplified JSON → OO-LD JSON
+   *
+   * All identity fields are passed through unchanged, so OO-LD input (as used
+   * before this transform existed) still works:
+   *   label (required), material_designation, material_class, material_standard,
+   *   batch_lot, supplier, material_form, quantity, origin, material_type,
+   *   derived_from, heat_treatment, notes, type, id
+   *
+   * Properties (same logic as specimen/PMDCo/specs/transform.simplified.jsonata):
+   *   properties            array  optional: [{type, value, unit}]
+   *                                type: a label below (or a class IRI)
+   *                                Only nominal / datasheet values; measured values
+   *                                belong in the results of characterization/generic/PMDCo.
+   *   physical_properties   array  optional: same rows (older input name)
+   *   behavioral_properties array  optional: same rows (older input name)
+   *   Rows that already are OO-LD (with specified_by_value) are passed through;
+   *   measured_in / realized_in (older input) are dropped.
+   *
+   * dcterms:conformsTo is not stamped here: in this schema it holds the
+   * material standard (material_standard).
+   */
+
+  $slug  := $replace($lowercase($trim(label)), /[^a-z0-9]+/, "-");
+  $matId := $exists(id) ? id : "material-" & $slug;
+
+  /* ── Property label → class IRI (one list; all characteristic_of) ──── */
+  $typeMap := {
+    "Diameter":                       "pmdco:PMD_0050051",
+    "Thickness":                      "pmdco:PMD_0050153",
+    "Width":                          "pmdco:PMD_0050154",
+    "Length":                         "pmdco:PMD_0040001",
+    "Mass":                           "pmdco:PMD_0020133",
+    "Density":                        "pmdco:PMD_0000597",
+    "Particle Size D10":              "dchar:ParticleSizeD10",
+    "Particle Size D50":              "dchar:ParticleSizeD50",
+    "Particle Size D90":              "dchar:ParticleSizeD90",
+    "Surface Roughness Ra":           "dspec:SurfaceRoughnessRa",
+    "Surface Roughness Rq":           "dspec:SurfaceRoughnessRq",
+    "Remanence Br":                   "dchar:Remanence",
+    "Normal Coercivity HcB":          "dchar:NormalCoercivity",
+    "Intrinsic Coercivity HcJ":       "dchar:IntrinsicCoercivity",
+    "Maximum Energy Product (BH)max": "dchar:MaximumEnergyProduct",
+    "Squareness SQ":                  "dchar:Squareness"
+  };
+  $classOf := function($t) { $lookup($typeMap, $t) ? $lookup($typeMap, $t) : $t };
+
+  $unitMap := {
+    "mm":    "http://qudt.org/vocab/unit/MilliM",
+    "um":    "http://qudt.org/vocab/unit/MicroM",
+    "nm":    "http://qudt.org/vocab/unit/NanoM",
+    "g":     "http://qudt.org/vocab/unit/GM",
+    "kg":    "http://qudt.org/vocab/unit/KiloGM",
+    "mg":    "http://qudt.org/vocab/unit/MilliGM",
+    "g/cm3": "http://qudt.org/vocab/unit/GM-PER-CentiM3",
+    "T":     "http://qudt.org/vocab/unit/T",
+    "kA/m":  "http://qudt.org/vocab/unit/KiloA-PER-M",
+    "J/m3":  "http://qudt.org/vocab/unit/J-PER-M3",
+    "%":     "http://qudt.org/vocab/unit/PERCENT"
+  };
+  $resolveUnit := function($u) { ($lookup($unitMap, $u)) ? $lookup($unitMap, $u) : $u };
+
+  $asArray := function($x) { $exists($x) ? ($type($x) = "array" ? $x : [$x]) : [] };
+
+  /* ── Collect rows; keep OO-LD rows (with specified_by_value) ─────────── */
+  $allRows := $append($append($asArray(properties), $asArray(physical_properties)), $asArray(behavioral_properties));
+  $oold    := $asArray($filter($allRows, function($r) { $exists($r.specified_by_value) }));
+  $simple  := $asArray($filter($allRows, function($r) { $not($exists($r.specified_by_value)) }));
+
+  $ooldProps := $map($oold, function($r) {
+    $merge([
+      $sift($r, function($v, $k) { $k != "realized_in" }),
+      {"specified_by_value": $sift($r.specified_by_value, function($v, $k) { $k != "measured_in" })}
+    ])
+  });
+
+  $props := $append($ooldProps, $map($simple, function($r, $i) {(
+    $rowId := "property-" & $string($i + 1) & "-" & $matId;
+    {
+      "type":               $classOf($r.type),
+      "id":                 $rowId,
+      "specified_by_value": {
+        "type":               ["obo:OBI_0001931"],
+        "id":                 "property-svs-" & $string($i + 1) & "-" & $matId,
+        "specifies_value_of": $rowId,
+        "value":              $r.value,
+        "unit":               $resolveUnit($r.unit)
+      }
+    }
+  )}));
+
+  /* ── OO-LD output: identity fields passed through ────────────────────── */
+  $identity := $sift($, function($v, $k) {
+    $not($k in ["properties", "physical_properties", "behavioral_properties", "type", "id"])
+  });
+
+  $merge([
+    {"type": $exists(type) ? type : ["pmdco:PMD_0000000"], "id": $matId},
+    $exists($identity) ? $identity : {},
+    $count($asArray($props)) > 0 ? {"properties": $asArray($props)} : {}
+  ])
+)

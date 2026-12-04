@@ -11,6 +11,99 @@ The schema IRI encodes the minor version: `.../specimen/PMDCo/#v<MAJOR>.<MINOR>.
 
 ---
 
+## [Unreleased] - 2026-12-03
+
+Aligned with the PMDCo test pattern "qualities_and_properties".
+
+### Changed (breaking)
+
+- **Root types**: `["obo:BFO_0000030", "pmdco:PMD_0000068"]` →
+  `["pmdco:PMD_0000000", "pmdco:PMD_0000068"]`. A state of a material is
+  itself a material (PMDCo test pattern).
+- **Properties**: `physical_properties` is replaced by one `properties` list
+  for values that no characterization measured (dimensions, nominal or
+  datasheet values). Measured values are stored once, in the `results` of the
+  characterization (characterization/generic/PMDCo) that has the specimen as
+  input; the specimen page lists it under "Connected items".
+  - Each row: property `characteristic_of` (`RO_0000052`) → specimen, written
+    with JSON-LD `@reverse`. `characteristic_of` is the parent of
+    `quality_of`, so qualities (mass, length …) and behavioral properties
+    (remanence …) share the list. The old `inheres_in` / `has_quality` mapping
+    is removed.
+  - Row `type` is a single class chosen from a list with readable labels
+    (Thickness … Squareness SQ); the DSMS viewer shows the label.
+  - Value: ScalarValueSpecification (`OBI_0001931`) with
+    `specifies_value_of` (`OBI_0001927`) → property, `OBI_0001937` value and
+    `qudt:hasUnit` unit; `PMD_0000077` (specified_by_value) is kept.
+  - Why: the DSMS save path cannot resolve back-references inside array rows,
+    so `inheres_in` was stored as a wrong IRI. `@reverse` needs no
+    back-reference. Values entered on both the specimen and the
+    characterization were duplicates.
+
+### Added
+
+- `material_type` (`prov:specializationOf`) → material type KItem.
+- `conforms_to` (`dcterms:conformsTo`, read-only, fixed to the schema IRI).
+  Before, DSMS did not store it and the shape's required check failed.
+- `specimen_form` values "Powder" and "Green Compact".
+- Simplified input: one `properties` list `[{type, value, unit}]`. Labels such
+  as "Length", "Mass", "Density", "Particle Size D50", "Remanence Br"; units
+  mm, um, nm, g, kg, mg, g/cm3, T, kA/m, J/m3, %. `physical_properties`,
+  `behavioral_properties` (`measured_in` ignored) and `mass_value` /
+  `mass_unit` are still accepted.
+- SHACL: `shape:property` (exactly one bearer via `characteristic_of`, exactly
+  one value specification) and value specifications (positive value, QUDT
+  unit IRI, at most one property). `shape:mass` is removed (covered by
+  `shape:property`).
+
+### Fixed
+
+- Simplified schema required `specimen_name`; the transform reads `label`.
+
+## [0.7.0] - 2026-10-15
+
+### Changed (breaking — complete schema rewrite)
+
+Schema rewritten to use PMDCo **TemporallyQualifiedContinuant (TQC)** pattern
+instead of the v0.4.x duality-object/material pattern.
+
+- **Root types**: `["bfo:0000030"]` → `["obo:BFO_0000030", "pmdco:PMD_0000068"]`.
+  Records now also carry `PMD_0000068` (TemporallyQualifiedContinuant). Existing
+  records typed only with `BFO_0000030` are not equivalent.
+- **`material` field predicate**: `schema:material` → `pmdco:PMD_0000070`
+  (is_state_of). Existing triples using `schema:material` are not migrated.
+  SPARQL queries must be updated.
+- **`mass` field removed**: replaced by `physical_properties` array (see Added).
+  Existing records with a `mass` quality node have no automatic migration path.
+- **`source` field**: single URI string → multi-value array with `x-kitem:
+  {ktypeIds: [semi-finished-product, specimen, material]}`, enabling multi-hop
+  provenance chains.
+
+### Added
+
+- `exists_at` field: BFO temporal interval (`BFO_0000202`) with
+  `has_first_instant` / `has_last_instant` date literals, enabling state-change
+  SPARQL queries across pre-test and post-test specimens.
+- `physical_properties` array: dynamic quality-node array (`RO_0000086`
+  has_quality). Supported types: Thickness, Width, Length, Diameter, Mass,
+  Surface Roughness Ra/Rq (PMDCo quality class IRIs). Replaces the single
+  `mass` field.
+- `surface_preparation` field (text): polishing sequence, `dspec:hasSurfacePreparation`.
+- `specimen_form` field (enum): Bulk, Thin Film, Coating on Substrate,
+  Cross-section, Other — `dspec:hasSpecimenForm`.
+- `dspec:` namespace (`https://w3id.org/dsms/specimen#`) added to `@context`.
+
+### Migration
+
+```sparql
+# old material link
+?spec schema:material ?mat .
+# new
+?spec pmdco:PMD_0000070 ?mat .
+```
+
+---
+
 ## [0.4.1] - 2026-07-21
 
 ### Changed
