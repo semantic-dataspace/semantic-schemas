@@ -7,7 +7,10 @@
 # Validates:
 #   dcat:Dataset node
 #   - must have rdfs:label
-#   - date fields (created, modified) must be xsd:date if present
+#   - date fields (created, modified), if present, must be typed xsd:date,
+#     xsd:dateTime, xsd:gYear or xsd:gYearMonth, the datatypes DCAT 3 allows
+#     for dates (this schema itself writes xsd:date; extending schemas such
+#     as dataset/nanoindentation/PMDCo may write xsd:dateTime)
 #   - has_part (dcterms:hasPart) values must be IRIs
 #
 # Subclass shapes (e.g. dataset/catalog/DCAT) add further constraints
@@ -57,15 +60,25 @@ shape:dataset
     ] ;
     sh:property [
         sh:path dcterms:created ;
-        sh:datatype xsd:date ;
+        sh:or (
+            [ sh:datatype xsd:date ]
+            [ sh:datatype xsd:dateTime ]
+            [ sh:datatype xsd:gYear ]
+            [ sh:datatype xsd:gYearMonth ]
+        ) ;
         sh:maxCount 1 ;
-        sh:message "Dataset created date must be an xsd:date." ;
+        sh:message "Dataset created date must be an xsd:date, xsd:dateTime, xsd:gYear or xsd:gYearMonth (DCAT 3)." ;
     ] ;
     sh:property [
         sh:path dcterms:modified ;
-        sh:datatype xsd:date ;
+        sh:or (
+            [ sh:datatype xsd:date ]
+            [ sh:datatype xsd:dateTime ]
+            [ sh:datatype xsd:gYear ]
+            [ sh:datatype xsd:gYearMonth ]
+        ) ;
         sh:maxCount 1 ;
-        sh:message "Dataset modified date must be an xsd:date." ;
+        sh:message "Dataset modified date must be an xsd:date, xsd:dateTime, xsd:gYear or xsd:gYearMonth (DCAT 3)." ;
     ] ;
     sh:property [
         sh:path dcterms:license ;

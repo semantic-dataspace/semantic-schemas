@@ -54,7 +54,7 @@
       "path": "schemas/dataset/generic/DCAT/specs/schema.oold.yaml",
       "group": "dataset",
       "maturity": "draft",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "shapePath": "schemas/dataset/generic/DCAT/specs/shape.ttl"
     },
     {

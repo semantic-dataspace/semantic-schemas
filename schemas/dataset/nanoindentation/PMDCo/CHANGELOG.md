@@ -65,12 +65,6 @@ parser output still works; the RDF output changes.
   `produced_by` (the indentation). The simplified input is unchanged.
 - The schema's own `timeseries_column`; columns are inherited as `table_schema`.
 
-### Known gaps
-
-- `created` is overridden to `xsd:dateTime` (an indent has a timestamp), but
-  the `dataset/generic/DCAT` shape requires `xsd:date`. Validating with all
-  three shapes therefore reports one violation. Already the case in 0.1.0.
-
 ---
 
 ## [0.1.0] - 2026-10-15
