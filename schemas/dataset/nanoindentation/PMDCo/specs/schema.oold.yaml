@@ -42,9 +42,6 @@
 allOf:
   - $ref: "../../../timeseries/CSVW/specs/schema.oold.yaml"
 
-# The transform writes the column descriptions itself (inherited column model).
-timeseries_pattern: false
-
 "@context":
   obi:
     "@id": "http://purl.obolibrary.org/obo/OBI_"

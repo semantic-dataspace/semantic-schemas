@@ -105,6 +105,57 @@ for this schema.
 
 ---
 
+## Tabular data (time series, curves)
+
+For a measurement file with columns (a load-displacement curve, a DSC
+thermogram, a sensor log, ...), only the **column descriptions** go into the
+knowledge graph: column name, unit, and what the column measures. The
+numbers stay in the attached file or dataframe.
+
+**For a new schema, extend
+[`dataset/timeseries/CSVW`](../schemas/dataset/timeseries/CSVW/README.md)
+via `allOf`.** It defines the column model (W3C CSVW table schema, QUDT
+units and quantity kinds, `obo:IAO_0000136` to the measured quality) and its
+transform writes the columns. Copy its `$column` function and `table_schema`
+block into your transform, as
+[`dataset/nanoindentation/PMDCo`](../schemas/dataset/nanoindentation/PMDCo/README.md)
+does. Do not define a different column model.
+
+### Who writes the column descriptions
+
+Exactly one of two places writes them. Nothing has to be configured: the
+`semantic-transformers` `Transformer` decides on every run.
+
+| The schema's transform... | Written by | Example schemas |
+|---|---|---|
+| writes `csvw:Column` nodes | the transform | `dataset/timeseries/CSVW` and every schema extending it, `dataset/dsc/*` |
+| writes no `csvw:Column` nodes | the `Transformer`, after the transform, from the parser's column annotations | `characterization/tensile-test/*`, `characterization/nanoindentation/*` |
+
+If the transform output already contains `csvw:Column` nodes, the
+`Transformer` adds nothing. Columns are therefore never described twice. See
+"Who writes the column descriptions" in the semantic-transformers
+`docs/2_adding-a-parser.md` for the parser side.
+
+### The `timeseries_pattern` key (existing characterization schemas only)
+
+Characterization schemas whose transform writes no columns can set the RDF
+pattern the `Transformer` uses for them:
+
+```yaml
+timeseries_pattern:
+  container_type:        "http://www.w3.org/ns/csvw#Table"
+  column_predicate:      "http://www.w3.org/ns/csvw#column"
+  column_type:           "http://www.w3.org/ns/csvw#Column"
+  column_name_predicate: "http://www.w3.org/ns/csvw#name"
+  unit_predicate:        "http://purl.obolibrary.org/obo/IAO_0000039"
+  container_label:       "Raw time series"
+```
+
+These values are also the default when the key is absent. New schemas do
+not need this key; they extend `dataset/timeseries/CSVW` instead.
+
+---
+
 ## Naming conventions
 
 | Element | Convention | Example |

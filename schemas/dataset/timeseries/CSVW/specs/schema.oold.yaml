@@ -40,10 +40,10 @@
 allOf:
   - $ref: "../../../generic/DCAT/specs/schema.oold.yaml"
 
-# This schema's transform writes the column descriptions itself, so the
-# semantic-transformers Transformer must not attach a second set of
-# process-style time-series descriptors (see characterization/tensile-test/TTO).
-timeseries_pattern: false
+# This schema's transform writes the column descriptions itself.  The
+# semantic-transformers Transformer detects the csvw:Column nodes and then
+# adds no descriptors of its own; no setting is needed here or in schemas
+# that extend this one (see docs/3_schema-format.md, "Tabular data").
 
 "@context":
   obo:  "http://purl.obolibrary.org/obo/"

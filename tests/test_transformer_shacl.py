@@ -209,7 +209,7 @@ def test_timeseries_transformer_graph_conforms_to_shacl(timeseries_transformer_r
 def test_timeseries_transformer_graph_has_one_table_with_described_columns(
     timeseries_transformer_result,
 ):
-    """Columns come from the schema transform only (timeseries_pattern: false)."""
+    """Columns come from the schema transform only; the Transformer adds none."""
     g = timeseries_transformer_result.flat_graph
     CSVW = rdflib.Namespace("http://www.w3.org/ns/csvw#")
     QUDT = rdflib.Namespace("http://qudt.org/schema/qudt/")
