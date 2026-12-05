@@ -97,7 +97,7 @@
   "properties": {
     "type": {
       "title": "Type",
-      "description": "RDF types of this instance; a DCAT dataset that is a CSVW table.",
+      "description": "RDF types of this instance; a DCAT dataset that is a CSVW table and an IAO data set.",
       "type": "array",
       "items": {
         "type": "string"
@@ -105,16 +105,19 @@
       "readOnly": true,
       "const": [
         "dcat:Dataset",
-        "csvw:Table"
+        "csvw:Table",
+        "obo:IAO_0000100"
       ],
       "default": [
         "dcat:Dataset",
-        "csvw:Table"
+        "csvw:Table",
+        "obo:IAO_0000100"
       ],
       "options": {
         "enum_titles": [
           "dcat:Dataset",
-          "csvw:Table"
+          "csvw:Table",
+          "obo:IAO_0000100"
         ]
       }
     },

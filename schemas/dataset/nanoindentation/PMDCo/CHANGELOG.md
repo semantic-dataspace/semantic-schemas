@@ -36,8 +36,8 @@ parser output still works; the RDF output changes.
   `csvw:tableSchema` → `csvw:Schema` → `csvw:column` → `csvw:Column` with
   `csvw:name`, optional `qudt:hasQuantityKind` and `qudt:hasUnit`. The EMMO
   class of the measured quantity is linked via `obo:IAO_0000136` (is about)
-  instead of `csvw:propertyUrl`. The dataset node is typed `dcat:Dataset` and
-  `csvw:Table`; `timeseries_pattern: false`.
+  instead of `csvw:propertyUrl`. The dataset node is typed `dcat:Dataset`,
+  `csvw:Table` and `obo:IAO_0000100` (data set); `timeseries_pattern: false`.
 - `indent_index`, `analysis_warnings`, `x_position` and `y_position` are now
   written to RDF (they had no `@context` mapping in 0.1.0): on the indentation
   as `dcterms:identifier`, `rdfs:comment` and two `pmdco:PMD_0000013`

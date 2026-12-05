@@ -150,7 +150,7 @@
   /* ── Assemble OO-LD output (undefined values are dropped) ─────────────── */
   {
     "conforms_to": $schemaUri,
-    "type":        ["dcat:Dataset", "csvw:Table"],
+    "type":        ["dcat:Dataset", "csvw:Table", "obo:IAO_0000100"],
     "id":          $dsId,
     "label":       dataset_name,
     "description": description,

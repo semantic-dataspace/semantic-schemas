@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`dataset/timeseries/CSVW/` v0.2.0**: schema for tabular measurement data
   (time series, curves, line scans). Extends `dataset/generic/DCAT`; the
-  dataset is also a `csvw:Table` whose `csvw:tableSchema` lists one
+  dataset is also a `csvw:Table` and an IAO data set (`obo:IAO_0000100`)
+  whose `csvw:tableSchema` lists one
   `csvw:Column` per described column, with `csvw:name`, QUDT quantity kind
   (`qudt:hasQuantityKind`), QUDT unit (`qudt:hasUnit`) and, optionally, the
   ontology class of the measured quality via `obo:IAO_0000136` (is about).

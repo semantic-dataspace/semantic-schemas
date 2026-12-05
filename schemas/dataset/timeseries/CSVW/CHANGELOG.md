@@ -27,7 +27,8 @@ classes the way PMDCo/IAO do.
   longer written as `csvw:propertyUrl`. The column now points via
   `obo:IAO_0000136` (is about) to a node typed with that class, because a
   column is data *about* a quality, not the quality itself.
-- The dataset node is typed `dcat:Dataset` **and** `csvw:Table`.
+- The dataset node is typed `dcat:Dataset`, `csvw:Table` and `obo:IAO_0000100`
+  (data set), matching the `timeseries-dataset` k-type and the TTO reference data.
 - Column `property_iri` and `unit_iri` are now optional; only `name` is required.
 - `x-schema-uri` and the transform's `conformsTo` point to the versioned
   `schema.oold.generated.json` instead of the `kiran` branch.

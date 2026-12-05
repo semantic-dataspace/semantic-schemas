@@ -96,7 +96,7 @@ JSON from the instrument file.
 ## For the curious: how this maps to the ontology
 
 ```text
-dcat:Dataset, csvw:Table
+dcat:Dataset, csvw:Table, obo:IAO_0000100 (data set)
   rdfs:label, dcterms:created, dcterms:format, ...
   csvw:tableSchema ─► ...                          (columns, see dataset/timeseries/CSVW)
   obo:OBI_0000312 ─► Indentation                   (is specified output of)

@@ -9,7 +9,7 @@
 #
 # Graph pattern (additions to the DCAT base):
 #
-#   dcat:Dataset, csvw:Table
+#   dcat:Dataset, csvw:Table, obo:IAO_0000100 (data set)
 #     dcterms:source ─────────────────────── original file name  (optional)
 #     csvw:tableSchema ──────────────────────► csvw:Schema
 #       csvw:column ─────────────────────────► csvw:Column  [× 0..N]
@@ -99,17 +99,18 @@ properties:
 
   type:
     title: Type
-    description: RDF types of this instance; a DCAT dataset that is a CSVW table.
+    description: RDF types of this instance; a DCAT dataset that is a CSVW table and an IAO data set.
     type: array
     items:
       type: string
     readOnly: true
-    const: ["dcat:Dataset", "csvw:Table"]
-    default: ["dcat:Dataset", "csvw:Table"]
+    const: ["dcat:Dataset", "csvw:Table", "obo:IAO_0000100"]
+    default: ["dcat:Dataset", "csvw:Table", "obo:IAO_0000100"]
     options:
       enum_titles:
         - dcat:Dataset
         - csvw:Table
+        - obo:IAO_0000100
 
   id:
     title: ID

@@ -99,7 +99,7 @@ produces it for you.
 ## For the curious: how this maps to the ontology
 
 ```text
-dcat:Dataset, csvw:Table
+dcat:Dataset, csvw:Table, obo:IAO_0000100 (data set)
   rdfs:label                 dataset name
   dcterms:source             original file name  (optional)
   dcterms:conformsTo         this schema's URI
@@ -118,7 +118,8 @@ Where each part comes from:
 |---|---|
 | Table → `csvw:tableSchema` → Schema → `csvw:column` → Column, `csvw:name` | [CSVW metadata vocabulary](https://www.w3.org/TR/tabular-metadata/). The TTO reference dataset describes its raw data table the same way ([S355 example](https://github.com/materialdigital/tensile-test-ontology/tree/main/tensile_test_data)). |
 | `qudt:hasQuantityKind`, `qudt:hasUnit` | [QUDT](https://qudt.org/). PMDCo declares `qudt:hasUnit` a sub-property of `obo:IAO_0000039` (has measurement unit label), see the [PMDCo QUDT pattern](https://github.com/materialdigital/core-ontology/tree/main/patterns/qudt%20quantity%20value). With PMDCo loaded, the unit is also found via `IAO_0000039`. |
-| `obo:IAO_0000136` (is about) | [IAO](http://purl.obolibrary.org/obo/IAO_0000136), the PMDCo convention for data that is about a quality. |
+| `obo:IAO_0000100` (data set) on the dataset | [IAO](http://purl.obolibrary.org/obo/IAO_0000100), as in the TTO reference dataset and the `timeseries-dataset` k-type. It places the dataset in the BFO/IAO hierarchy used by PMDCo (an information content entity). |
+| `obo:IAO_0000136` (is about) | [IAO](http://purl.obolibrary.org/obo/IAO_0000136), the PMDCo convention for data that is about a quality. The quality node follows the PMDCo [material property (quality)](https://github.com/materialdigital/core-ontology/tree/main/patterns/material%20property%20(quality)) pattern, where a bearer (`quality of`) and a time (`exists at`) are optional. |
 
 Two modelling rules follow from these sources:
 

@@ -5,6 +5,7 @@
 #
 # Validates:
 #   csvw:Table node (the timeseries dataset)
+#   - typed obo:IAO_0000100 (data set)
 #   - exactly one dcterms:conformsTo (schema IRI stamped by the transform)
 #   - at most one csvw:tableSchema, an IRI typed csvw:Schema
 #   - at most one dcterms:source (string)
@@ -30,6 +31,11 @@
 shape:table
     a sh:NodeShape ;
     sh:targetClass csvw:Table ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue obo:IAO_0000100 ;
+        sh:message "A timeseries dataset must also be typed obo:IAO_0000100 (data set)." ;
+    ] ;
     sh:property [
         sh:path dcterms:conformsTo ;
         sh:nodeKind sh:IRI ;
