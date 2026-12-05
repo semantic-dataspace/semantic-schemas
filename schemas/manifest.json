@@ -58,6 +58,13 @@
       "shapePath": "schemas/dataset/generic/DCAT/specs/shape.ttl"
     },
     {
+      "path": "schemas/dataset/nanoindentation/PMDCo/specs/schema.oold.yaml",
+      "group": "dataset",
+      "maturity": "draft",
+      "version": "0.1.0",
+      "shapePath": "schemas/dataset/nanoindentation/PMDCo/specs/shape.ttl"
+    },
+    {
       "path": "schemas/expertise/VIVO/specs/schema.oold.yaml",
       "group": "expertise",
       "maturity": "draft",
