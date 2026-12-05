@@ -97,6 +97,12 @@ $comment: >-
 x-schema-version: '0.2.0'
 x-schema-uri: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/dataset-nanoindentation-PMDCo-v0.2.0/schemas/dataset/nanoindentation/PMDCo/specs/schema.oold.generated.json'
 x-maturity: 'draft'
+# x-transformers lists the backend parser IDs that can ingest instrument files for this schema.
+# The webform-builder adapter uses this to inject a File upload field into the form and expose
+# Webform.transformers to the consuming application.  The application is responsible for routing
+# the uploaded file to the appropriate backend service and pre-filling the form with its output.
+# Supported IDs: anton_paar_nht (Anton Paar NHT individual indent files, .TXT format).
+x-transformers: [anton_paar_nht]
 title: Nanoindentation Dataset (PMDCo)
 description: >-
   One nanoindentation measurement file: the load-displacement time series, the

@@ -56,6 +56,8 @@ parser output still works; the RDF output changes.
   measurement, measurement datum and scalar value specification shapes.
 - README with quick start, input table, graph pattern and pattern sources;
   catalog entry.
+- `x-transformers: [anton_paar_nht]`: the webform offers an instrument file
+  upload for the semantic-transformers Anton Paar NHT parser.
 - `docs/example_anton_paar_nht_en.txt`: synthetic Anton Paar NHT indent file.
   `tests/test_transformer_shacl.py` runs it through the semantic-transformers
   parser and validates the graph against this schema's shapes.
