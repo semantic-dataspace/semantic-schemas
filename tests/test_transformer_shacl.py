@@ -189,7 +189,7 @@ def timeseries_transformer_result():
         pytest.skip(f"example CSV not found: {TTO_CSV_FILE}")
 
     return st.Transformer(
-        parser=st.MappingParser.from_profile("tensile_test/zwick_g42_2026"),
+        parser=st.MappingParser.from_profile("tensile_test/zwick_testxpert3_de"),
         semantic_schema=TIMESERIES_SCHEMA_DIR,
     ).run(TTO_CSV_FILE, base="https://example.org/")
 
