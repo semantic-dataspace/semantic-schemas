@@ -235,3 +235,72 @@ def test_timeseries_transformer_graph_has_one_table_with_described_columns(
     quality = g.value(extension, IS_ABOUT)
     assert (quality, rdflib.RDF.type, rdflib.URIRef("https://w3id.org/pmd/tto/TTO_0000005")) in g
     assert set(g.objects(extension, rdflib.RDF.type)) == {CSVW.Column}
+
+
+# ---------------------------------------------------------------------------
+# dataset/nanoindentation/PMDCo: Anton Paar NHT indent parser
+# ---------------------------------------------------------------------------
+
+NANO_SCHEMA_DIR = SCHEMAS_ROOT / "dataset" / "nanoindentation" / "PMDCo"
+NANO_FILE       = NANO_SCHEMA_DIR / "docs" / "example_anton_paar_nht_en.txt"
+NANO_PARSER_MODULE = "semantic_transformers.parsers.characterization.nanoindentation.anton_paar_nht"
+
+
+@pytest.fixture(scope="module")
+def nano_transformer_result():
+    st = pytest.importorskip("semantic_transformers")
+    ap = pytest.importorskip(NANO_PARSER_MODULE)
+    if not hasattr(ap, "DEFAULT_PROFILE"):
+        pytest.skip("installed semantic_transformers reads the Anton Paar table without a mapping profile")
+
+    return st.Transformer(
+        parser=ap.AntonPaarNHTIndentParser(),
+        semantic_schema=NANO_SCHEMA_DIR,
+    ).run(
+        NANO_FILE,
+        base="https://example.org/",
+        specimen_iri="https://example.org/specimens/specimen-1",
+    )
+
+
+def test_nano_transformer_graph_conforms_to_shacl(nano_transformer_result):
+    """Parser + Transformer output must pass the nanoindentation, CSVW and DCAT shapes."""
+    pyshacl = pytest.importorskip("pyshacl")
+    shapes = _load_shapes(
+        NANO_SCHEMA_DIR / "specs" / "shape.ttl",
+        TIMESERIES_SCHEMA_DIR / "specs" / "shape.ttl",
+        DCAT_SCHEMA_DIR / "specs" / "shape.ttl",
+    )
+    conforms, report, _ = pyshacl.validate(
+        nano_transformer_result.flat_graph, shacl_graph=shapes, inference="rdfs"
+    )
+    assert conforms, "\n".join(_shacl_violations(report))
+
+
+def test_nano_transformer_graph_describes_each_column_once(nano_transformer_result):
+    """Columns come from the parser's mapping profile via the schema transform only."""
+    g = nano_transformer_result.flat_graph
+    CSVW = rdflib.Namespace("http://www.w3.org/ns/csvw#")
+    QUDT = rdflib.Namespace("http://qudt.org/schema/qudt/")
+    IS_ABOUT = rdflib.URIRef("http://purl.obolibrary.org/obo/IAO_0000136")
+
+    tables = set(g.subjects(rdflib.RDF.type, CSVW.Table))
+    assert len(tables) == 1
+    schemas = set(g.objects(next(iter(tables)), CSVW.tableSchema))
+    assert len(schemas) == 1
+    columns = {str(g.value(c, CSVW.name)): c for c in g.objects(next(iter(schemas)), CSVW.column)}
+    assert set(columns) == {"Time", "Pd", "Fn", "FnRef", "SegmentID"}
+    assert len(set(g.subjects(rdflib.RDF.type, CSVW.Column))) == 5
+
+    force = columns["Fn"]
+    assert g.value(force, QUDT.hasQuantityKind) == rdflib.URIRef(
+        "http://qudt.org/vocab/quantitykind/Force"
+    )
+    assert g.value(force, QUDT.hasUnit) == rdflib.URIRef("http://qudt.org/vocab/unit/MilliN")
+
+    depth = columns["Pd"]
+    quality = g.value(depth, IS_ABOUT)
+    assert (quality, rdflib.RDF.type, rdflib.URIRef(
+        "https://w3id.org/emmo/domain/nanoindentation#EMMO_ef4c77a5-c561-5edc-8bac-456c20e02ed1"
+    )) in g
+    assert set(g.objects(depth, rdflib.RDF.type)) == {CSVW.Column}

@@ -76,8 +76,11 @@ Result names from the
 to their class IRIs by the transform. Other names are passed through as
 labels; a DSMS instance resolves them via its vocabulary service.
 
-In practice the semantic-transformers Anton Paar NHT parser produces this
-JSON from the instrument file.
+In practice the semantic-transformers
+[Anton Paar NHT parser](https://github.com/semantic-dataspace/semantic-transformers/tree/main/src/semantic_transformers/parsers/characterization/nanoindentation/anton_paar_nht)
+produces this JSON from the instrument file: it reads the header block and
+the results, and describes the columns with the mapping profile
+`nanoindentation/anton_paar_nht_en`.
 
 ---
 
@@ -86,6 +89,7 @@ JSON from the instrument file.
 | File | Purpose |
 |---|---|
 | `docs/example.input.json` | Ready-to-edit example |
+| `docs/example_anton_paar_nht_en.txt` | Synthetic Anton Paar NHT indent file (made-up values) for the parser test in `tests/test_transformer_shacl.py` |
 | `specs/schema.simplified.json` | Input field reference |
 | `specs/transform.simplified.jsonata` | Converts the input to the OO-LD structure |
 | `specs/schema.oold.yaml` | Full OO-LD schema definition |
