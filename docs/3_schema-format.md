@@ -326,29 +326,37 @@ The `manifest.json` also carries a `version` field per entry as a convenience fo
 
 Instrument parsers in `semantic-transformers` each keep their own
 `CHANGELOG.md` inside the parser folder (e.g.
-`parsers/characterization/tensile_test/zwick/CHANGELOG.md`), recording which
-schema version each parser release was tested against.
+`parsers/characterization/tensile_test/testxpert_iii/CHANGELOG.md`), recording
+which schema version each parser release was tested against.
 
 Machine-specific file parsers (programs that read instrument output files
 and convert them to the schema's simplified JSON) are **not** stored here.
 They live in the companion repository **`semantic-transformers`**, in a
-`parsers/` tree that mirrors this repository's `schemas/` tree exactly:
+`parsers/` tree that mirrors this repository's `schemas/` tree without the
+ontology folder, with underscores instead of hyphens. A file that is a
+table needs no parser at all: a mapping profile describes its layout and
+columns. A parser reads its table with such a profile, too.
 
 ```text
-semantic-transformers/
+semantic-transformers/src/semantic_transformers/
   parsers/
     characterization/
-      tensile-test/
-        zwick/          ← one folder per instrument model
-          zwick_parser.py
-          column_mapping.json
-          README.md
+      nanoindentation/
+        anton_paar_nht/      ← one folder per instrument model
+          parser.py          ← header block and results → simplified JSON
+          README.md          ← file format, schema compatibility, known limitations
+          CHANGELOG.md       ← which parser release was tested with which schema version
+  profiles/
+    nanoindentation/
+      anton_paar_nht_en.yaml ← mapping profile: table layout and column descriptions
 ```
 
 Each parser implements the `Parser` protocol from `semantic-transformers`
 and can be plugged into a `Transformer` without changing the schema transform or
-the notebook. See the `semantic-transformers` repository for details on adding
-support for a new instrument.
+the notebook. For details see
+[Adding a parser](https://github.com/semantic-dataspace/semantic-transformers/blob/main/docs/2_adding-a-parser.md)
+and
+[Mapping profiles](https://github.com/semantic-dataspace/semantic-transformers/blob/main/docs/4_mapping-profiles.md).
 
 ---
 
