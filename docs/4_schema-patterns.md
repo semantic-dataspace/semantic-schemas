@@ -90,6 +90,8 @@ resolved correctly.
 | Base schema | Extending schema | What was added |
 |---|---|---|
 | `simulation/generic/PMDCo/` | `simulation/model-calibration/PMDCo/` | `model_type` enum, embedded parameter nodes |
+| `dataset/generic/DCAT/` | `dataset/timeseries/CSVW/` | CSVW table schema with one described column per data column |
+| `dataset/timeseries/CSVW/` | `dataset/nanoindentation/PMDCo/` | The indentation that produced the file and its per-indent results (two-level chain: the `@context` of both bases is merged) |
 
 ---
 

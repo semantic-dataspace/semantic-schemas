@@ -102,8 +102,9 @@ for v in violations:
 
 ## Direct OO-LD path (schemas without a transform)
 
-Used by schemas that do **not** have a transform (e.g. `dataset/`,
-`data-analysis/`, `workflow/`). `example.input.json` already uses OO-LD
+Used by schemas that do **not** have a transform (e.g.
+`dataset/generic/DCAT`, `dataset/catalog/DCAT`, `data-analysis/`,
+`workflow/`). `example.input.json` already uses OO-LD
 field names, so the transform step is skipped.
 
 ```python
@@ -213,7 +214,31 @@ conforms, violations = catalog.validate(graph, also=[generic])
 ```
 
 The shape file itself documents which base shape to load alongside it
-(look for a `Load alongside` comment near the top).
+(look for a `Load alongside` comment near the top). Longer chains work the
+same way: a nanoindentation dataset is checked with its own shape plus those
+of `dataset/timeseries/CSVW` and `dataset/generic/DCAT`:
+
+```python
+nano = Schema(Path("schemas/dataset/nanoindentation/PMDCo"))
+csvw = Schema(Path("schemas/dataset/timeseries/CSVW"))
+dcat = Schema(Path("schemas/dataset/generic/DCAT"))
+
+conforms, violations = nano.validate(graph, also=[csvw, dcat])
+```
+
+---
+
+## Measurement files (time series, curves)
+
+For a measurement file that is a table (a load-displacement curve, a sensor
+log), you usually do not fill in `example.input.json` by hand. The
+[semantic-transformers](https://github.com/semantic-dataspace/semantic-transformers)
+library reads the file and produces the input of
+[`dataset/timeseries/CSVW`](../schemas/dataset/timeseries/CSVW/README.md):
+`MappingParser` with a mapping profile (a short YAML file per file layout)
+for the columns, and `Transformer` for the RDF. See its
+[Mapping profiles](https://github.com/semantic-dataspace/semantic-transformers/blob/main/docs/4_mapping-profiles.md)
+guide.
 
 ---
 
