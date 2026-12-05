@@ -170,3 +170,68 @@ def test_pmdco_transformer_graph_has_timeseries_table(pmdco_transformer_result):
     assert len(table_nodes) == 1, f"expected 1 csvw:Table, got {len(table_nodes)}"
     table = table_nodes[0]
     assert (None, OBI["0000299"], table) in flat
+
+
+# ---------------------------------------------------------------------------
+# dataset/timeseries/CSVW: MappingParser with a built-in mapping profile
+# ---------------------------------------------------------------------------
+
+TIMESERIES_SCHEMA_DIR = SCHEMAS_ROOT / "dataset" / "timeseries" / "CSVW"
+DCAT_SCHEMA_DIR       = SCHEMAS_ROOT / "dataset" / "generic" / "DCAT"
+
+
+@pytest.fixture(scope="module")
+def timeseries_transformer_result():
+    st = pytest.importorskip("semantic_transformers")
+    if not hasattr(st, "MappingParser"):
+        pytest.skip("installed semantic_transformers has no MappingParser yet")
+    if not TTO_CSV_FILE.exists():
+        pytest.skip(f"example CSV not found: {TTO_CSV_FILE}")
+
+    return st.Transformer(
+        parser=st.MappingParser.from_profile("tensile_test/zwick_g42_2026"),
+        semantic_schema=TIMESERIES_SCHEMA_DIR,
+    ).run(TTO_CSV_FILE, base="https://example.org/")
+
+
+def test_timeseries_transformer_graph_conforms_to_shacl(timeseries_transformer_result):
+    pyshacl = pytest.importorskip("pyshacl")
+    shapes = _load_shapes(
+        TIMESERIES_SCHEMA_DIR / "specs" / "shape.ttl",
+        DCAT_SCHEMA_DIR / "specs" / "shape.ttl",
+    )
+    conforms, report, _ = pyshacl.validate(
+        timeseries_transformer_result.flat_graph, shacl_graph=shapes, inference="rdfs"
+    )
+    assert conforms, "\n".join(_shacl_violations(report))
+
+
+def test_timeseries_transformer_graph_has_one_table_with_described_columns(
+    timeseries_transformer_result,
+):
+    """Columns come from the schema transform only (timeseries_pattern: false)."""
+    g = timeseries_transformer_result.flat_graph
+    CSVW = rdflib.Namespace("http://www.w3.org/ns/csvw#")
+    QUDT = rdflib.Namespace("http://qudt.org/schema/qudt/")
+    IS_ABOUT = rdflib.URIRef("http://purl.obolibrary.org/obo/IAO_0000136")
+
+    tables = set(g.subjects(rdflib.RDF.type, CSVW.Table))
+    assert len(tables) == 1
+    schemas = set(g.objects(next(iter(tables)), CSVW.tableSchema))
+    assert len(schemas) == 1
+    columns = {c: str(g.value(c, CSVW.name)) for c in g.objects(next(iter(schemas)), CSVW.column)}
+    assert len(columns) == 6
+
+    by_name = {name: c for c, name in columns.items()}
+    force = by_name["Standardkraft"]
+    assert g.value(force, QUDT.hasQuantityKind) == rdflib.URIRef(
+        "http://qudt.org/vocab/quantitykind/Force"
+    )
+    assert g.value(force, QUDT.hasUnit) == rdflib.URIRef("http://qudt.org/vocab/unit/N")
+
+    # A column with an ontology class points to a quality node of that class;
+    # the column itself is never typed with the class.
+    extension = by_name["Standardweg"]
+    quality = g.value(extension, IS_ABOUT)
+    assert (quality, rdflib.RDF.type, rdflib.URIRef("https://w3id.org/pmd/tto/TTO_0000005")) in g
+    assert set(g.objects(extension, rdflib.RDF.type)) == {CSVW.Column}
