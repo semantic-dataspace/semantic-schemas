@@ -38,10 +38,9 @@ parser output still works; the RDF output changes.
   class of the measured quantity is linked via `obo:IAO_0000136` (is about)
   instead of `csvw:propertyUrl`. The dataset node is typed `dcat:Dataset`,
   `csvw:Table` and `obo:IAO_0000100` (data set); `timeseries_pattern: false`.
-- `indent_index`, `analysis_warnings`, `x_position` and `y_position` are now
-  written to RDF (they had no `@context` mapping in 0.1.0): on the indentation
-  as `dcterms:identifier`, `rdfs:comment` and two `pmdco:PMD_0000013`
-  parameter specifications (`qudt:value`, `qudt:hasUnit unit:MilliM`).
+- `indent_index` and `analysis_warnings` are now written to RDF (they had no
+  `@context` mapping in 0.1.0): on the indentation as `dcterms:identifier` and
+  `rdfs:comment`.
 - `type` values in the transform output are arrays, matching the schema.
 - `@context` no longer repeats entries inherited from the base schemas; only
   the intentional `created` → `xsd:dateTime` override remains.
@@ -64,6 +63,13 @@ parser output still works; the RDF output changes.
   and `measured_properties` in the OO-LD schema; they moved into
   `produced_by` (the indentation). The simplified input is unchanged.
 - The schema's own `timeseries_column`; columns are inherited as `table_schema`.
+
+### Known gaps
+
+- `x_position` and `y_position` are accepted in the input but not written to
+  RDF. A stage position is neither a PMDCo process attribute nor a parameter
+  specification; the PMDCo setpoint pattern would fit but needs a plan node.
+  Open question in semantic-schemas#11.
 
 ---
 

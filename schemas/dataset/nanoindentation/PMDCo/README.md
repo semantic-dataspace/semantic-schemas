@@ -60,7 +60,7 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 | `description` | no | Free-text description |
 | `indent_index` | no | Number of the indent within the session (1-based) |
 | `timestamp` | no | Date and time of the indent (ISO 8601) |
-| `x_position`, `y_position` | no | Stage coordinates in mm |
+| `x_position`, `y_position` | no | Stage coordinates in mm; accepted but not yet written to RDF (no agreed PMDCo pattern yet, see semantic-schemas#11) |
 | `format` | no | Instrument file format; default `Anton Paar NHT TXT` |
 | `analysis_warnings` | no | Warnings reported by the instrument software |
 | `specimen_iri` | no | IRI of the indented specimen |
@@ -104,8 +104,6 @@ dcat:Dataset, csvw:Table, obo:IAO_0000100 (data set)
     dcterms:identifier       indent index
     rdfs:comment             analysis warnings
     obo:OBI_0000293     ─►   specimen               (has specified input)
-    pmdco:PMD_0000009   ─►   ParameterSpecification (has process attribute)
-                             rdfs:label "Stage X Position", qudt:value, qudt:hasUnit unit:MilliM
     obo:OBI_0000299     ─►   Measurement datum      (has specified output)
                              a obo:IAO_0000109 ; rdfs:label "Hardness HIT"
       obo:IAO_0000221   ─►   quality                (is quality measurement of)
@@ -125,7 +123,6 @@ Where each part comes from:
 | Datum → `is quality measurement of` → quality; datum → `has value specification` | PMDCo [measurement datum](https://github.com/materialdigital/core-ontology/tree/main/patterns/measurement%20datum) pattern |
 | Numeric value, unit, `specifies value of` the same quality | PMDCo [scalar value specification](https://github.com/materialdigital/core-ontology/tree/main/patterns/scalar%20value%20specification) pattern |
 | Quality typed with a class, `quality of` the specimen | PMDCo [material property (quality)](https://github.com/materialdigital/core-ontology/tree/main/patterns/material%20property%20(quality)) pattern; classes from the DSMS nanoindentation vocabulary |
-| Stage position as parameter specification | Same convention as the [characterization schemas](../../../characterization/generic/PMDCo/README.md) |
 | Columns | [dataset/timeseries/CSVW](../../timeseries/CSVW/README.md) (CSVW + QUDT) |
 
 The SHACL shape is derived from the PMDCo measurement, measurement datum and

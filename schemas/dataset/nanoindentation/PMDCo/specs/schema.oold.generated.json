@@ -87,7 +87,6 @@
     "uqudt": "http://qudt.org/vocab/unit/",
     "chameo": "https://w3id.org/emmo/domain/characterisation-methodology/chameo#",
     "dnano": "https://w3id.org/dsms/nanoindentation/",
-    "pmdco": "https://w3id.org/pmd/co/",
     "produced_by": {
       "@id": "http://purl.obolibrary.org/obo/OBI_0000312"
     },
@@ -100,21 +99,6 @@
     },
     "has_specified_input": {
       "@id": "http://purl.obolibrary.org/obo/OBI_0000293",
-      "@type": "@id"
-    },
-    "has_process_attribute": {
-      "@id": "https://w3id.org/pmd/co/PMD_0000009",
-      "@container": "@set"
-    },
-    "parameter_label": {
-      "@id": "http://www.w3.org/2000/01/rdf-schema#label"
-    },
-    "parameter_value": {
-      "@id": "http://qudt.org/schema/qudt/value",
-      "@type": "xsd:double"
-    },
-    "parameter_unit": {
-      "@id": "http://qudt.org/schema/qudt/hasUnit",
       "@type": "@id"
     },
     "measured_properties": {
@@ -219,7 +203,7 @@
     },
     "produced_by": {
       "title": "Indentation",
-      "description": "The single indentation (an OBI assay) that produced this dataset, with its stage position and the scalar results computed for it.",
+      "description": "The single indentation (an OBI assay) that produced this dataset, with the scalar results computed for it.",
       "type": "object",
       "properties": {
         "id": {
@@ -262,59 +246,6 @@
           "description": "IRI of the specimen this indent was performed on.",
           "type": "string",
           "format": "uri"
-        },
-        "has_process_attribute": {
-          "title": "Stage Position",
-          "description": "Stage X and Y position of the indent, as parameter specifications.",
-          "type": "array",
-          "default": [],
-          "items": {
-            "type": "object",
-            "title": "Position Parameter",
-            "required": [
-              "parameter_label",
-              "parameter_value"
-            ],
-            "properties": {
-              "id": {
-                "title": "Parameter ID",
-                "description": "Identifier of the parameter node; derived from the indentation ID.",
-                "type": "string",
-                "readOnly": true
-              },
-              "type": {
-                "title": "Type",
-                "description": "RDF type of the parameter node.",
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "readOnly": true,
-                "const": [
-                  "pmdco:PMD_0000013"
-                ],
-                "default": [
-                  "pmdco:PMD_0000013"
-                ]
-              },
-              "parameter_label": {
-                "title": "Parameter",
-                "description": "Name of the parameter, \"Stage X Position\" or \"Stage Y Position\".",
-                "type": "string"
-              },
-              "parameter_value": {
-                "title": "Value",
-                "description": "Stage coordinate.",
-                "type": "number"
-              },
-              "parameter_unit": {
-                "title": "Unit",
-                "description": "QUDT unit IRI of the coordinate (millimetre).",
-                "type": "string",
-                "format": "uri"
-              }
-            }
-          }
         },
         "measured_properties": {
           "title": "Indentation Results",

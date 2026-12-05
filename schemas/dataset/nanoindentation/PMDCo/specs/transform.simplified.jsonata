@@ -4,7 +4,6 @@
    *
    * Produces one dcat:Dataset / csvw:Table document for a single indent file:
    *   - the indentation (OBI assay) that produced the dataset,
-   *   - its stage position as PMDCo parameter specifications,
    *   - per-indent results following the PMDCo measurement pattern
    *     (measurement datum → quality, scalar value specification → same quality),
    *   - the load-displacement column descriptions (dataset/timeseries/CSVW).
@@ -15,8 +14,8 @@
    *   description            string   optional
    *   indent_index           integer  optional (1-based)
    *   timestamp              string   optional, ISO 8601 date-time
-   *   x_position             number   optional (mm)
-   *   y_position             number   optional (mm)
+   *   x_position             number   optional (mm), not yet written to RDF (see below)
+   *   y_position             number   optional (mm), not yet written to RDF (see below)
    *   format                 string   optional, default "Anton Paar NHT TXT"
    *   analysis_warnings      string   optional
    *   specimen_iri           string   optional, IRI of the indented specimen
@@ -33,6 +32,9 @@
    *                                   measured quantity → obo:IAO_0000136 (is about)
    *     quantity_kind        string   optional, QUDT quantity kind → qudt:hasQuantityKind
    *     unit_iri             string   optional, QUDT unit → qudt:hasUnit
+   *
+   * x_position / y_position are accepted but not yet written to RDF: PMDCo has
+   * no agreed pattern for a stage position yet (see semantic-schemas#11).
    *
    * Columns follow the dataset/timeseries/CSVW column model; the $column
    * function and table_schema block below must stay in sync with that
@@ -90,18 +92,6 @@
   $dsId     := $exists(dataset_id) ? dataset_id : "nanoindentation-dataset-" & $slugify(dataset_name);
   $indentId := $dsId & "-indentation";
   $specimen := specimen_iri;
-
-  /* ── Stage position as PMDCo parameter specifications ────────────────── */
-  $position := function($axis, $v) {
-    $exists($v) ? {
-      "id":              $indentId & "-position-" & $lowercase($axis),
-      "type":            ["pmdco:PMD_0000013"],
-      "parameter_label": "Stage " & $axis & " Position",
-      "parameter_value": $v,
-      "parameter_unit":  "http://qudt.org/vocab/unit/MilliM"
-    } : undefined
-  };
-  $positions := [$position("X", x_position), $position("Y", y_position)];
 
   /* ── Per-indent results (PMDCo measurement / measurement datum pattern) ─ */
   $result := function($r) {(
@@ -162,7 +152,6 @@
       "indent_index":          indent_index,
       "analysis_warnings":     analysis_warnings,
       "has_specified_input":   $specimen,
-      "has_process_attribute": $count($positions) > 0 ? $positions : undefined,
       "measured_properties":   $exists(results) and $count(results) > 0 ? [$map(results, $result)] : undefined
     },
     "table_schema": $exists(columns) and $count(columns) > 0 ? {
