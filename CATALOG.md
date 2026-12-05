@@ -41,7 +41,7 @@ All schemas currently available in this repository.
 | `characterization` | 3 | Generic base (`generic/`) and specialised variants (e.g. `tensile-test/`) |
 | `simulation` | 5 | Generic base (`generic/`), model calibration (`model-calibration/`), FEA/CalculiX, MD/LAMMPS, CALPHAD/ThermoCalc |
 | `data-analysis` | 1 | Generic data analysis step base (`generic/`) for OBI DataTransformation workflows |
-| `dataset` | 5 | Dataset metadata (`generic/`), catalog grouping (`catalog/`) following DCAT 3, annotated tabular data (`timeseries/`), and use-case datasets (`nanoindentation/`, `dsc/`) |
+| `dataset` | 4 | Dataset metadata (`generic/`), catalog grouping (`catalog/`) following DCAT 3, annotated tabular data (`timeseries/`), and use-case datasets (`nanoindentation/`) |
 | `material-card` | 1 | Structured datasets for FEM material input |
 | `workflow` | 1 | Multi-step workflow records |
 
@@ -74,8 +74,6 @@ dataset/
   timeseries/       ← annotated tabular data, extends dataset/generic/DCAT
     CSVW/           ← column model shared by all time-series use cases
   nanoindentation/  ← one indent file, extends dataset/timeseries/CSVW
-    PMDCo/
-  dsc/              ← DSC heat-flow dataset
     PMDCo/
 ```
 

@@ -128,8 +128,8 @@ Exactly one of two places writes them. Nothing has to be configured: the
 
 | The schema's transform... | Written by | Example schemas |
 |---|---|---|
-| writes `csvw:Column` nodes | the transform | `dataset/timeseries/CSVW` and every schema extending it, `dataset/dsc/*` |
-| writes no `csvw:Column` nodes | the `Transformer`, after the transform, from the parser's column annotations | `characterization/tensile-test/*`, `characterization/nanoindentation/*` |
+| writes `csvw:Column` nodes | the transform | `dataset/timeseries/CSVW` and every schema extending it (e.g. `dataset/nanoindentation/PMDCo`) |
+| writes no `csvw:Column` nodes | the `Transformer`, after the transform, from the parser's column annotations | `characterization/tensile-test/*` |
 
 If the transform output already contains `csvw:Column` nodes, the
 `Transformer` adds nothing. Columns are therefore never described twice. See

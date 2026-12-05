@@ -23,7 +23,7 @@ so they can be queried by property class across specimens.
 Use it for the dataset k-item of a single indent, typically one file exported
 by the instrument per indent. The session as a whole (instrument, test
 conditions, mean values over all indents) is recorded with the
-[Nanoindentation characterization schema](../../../characterization/nanoindentation/PMDCo/README.md);
+nanoindentation characterization schema (`characterization/nanoindentation/PMDCo`);
 parent experiment and specimen are linked as DSMS `linked_kitems`.
 
 ---
@@ -162,6 +162,6 @@ SELECT ?dataset ?value ?unit WHERE {
 ## Related schemas
 
 - [Timeseries Dataset (CSVW)](../../timeseries/CSVW/README.md): the base this schema extends
-- [Nanoindentation (PMDCo)](../../../characterization/nanoindentation/PMDCo/README.md): the session-level characterization with summary results
+- Nanoindentation (`characterization/nanoindentation/PMDCo`): the session-level characterization with summary results
 
 See [CHANGELOG](CHANGELOG.md) for history.
