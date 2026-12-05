@@ -19,6 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Base for use-case dataset schemas. Supersedes `dataset/timeseries/generic`
   v0.1.0, which was only on the unmerged branch
   `dataset-timeseries-generic-v0.1.0`; its simplified input is still accepted.
+- `no-local-paths` pre-commit hook, also run in CI: rejects absolute
+  local paths (home directories, temporary and system folders, Windows
+  drive paths) and `file://` IRIs in any text file, including notebook outputs, so
+  no user name or folder layout of a developer's machine is published.
+
+### Fixed
+
+- `simulation/generic/PMDCo` workflow notebook: its stored outputs showed
+  node IRIs built from the local folder path (the schema has no `@base`).
+  The notebook now passes `base="https://example.org/"` to `to_graph()`.
 
 ## [0.8.0] - 2026-07-21
 
@@ -399,7 +409,7 @@ schema CHANGELOGs for the exact old → new IRI mapping).
 - Replaced absolute schema directory paths in notebook outputs with relative
   paths (last three path components, e.g. `characterization/step/PMDCo`)
 - Fixed stale cell outputs across all 14 notebooks that contained
-  `/root/semantic-dataspace/...` absolute paths from the development machine
+  absolute paths from the development machine
 - Added `base` parameter to `Schema.parse()` and `Schema.to_graph()` so
   callers can supply a custom base IRI for relative node identifiers; schemas
   without a built-in `@base` (e.g. specimen) no longer produce `file://`
