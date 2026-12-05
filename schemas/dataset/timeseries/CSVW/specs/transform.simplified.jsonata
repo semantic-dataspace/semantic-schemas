@@ -1,0 +1,70 @@
+(
+  /*
+   * Timeseries Dataset (CSVW): simplified JSON → OO-LD JSON
+   *
+   * Produces one dcat:Dataset / csvw:Table node for a tabular measurement file,
+   * its csvw:Schema node, and one csvw:Column node per described column.
+   *
+   * Input fields (see schema.simplified.json):
+   *   dataset_name   string   required
+   *   dataset_id     string   optional, derived from dataset_name if omitted
+   *   description    string   optional
+   *   keywords       array    optional
+   *   format         string   optional
+   *   source_file    string   optional
+   *   created        string   optional (YYYY-MM-DD)
+   *   columns        array    optional
+   *     name           string   column header as it appears in the data
+   *     property_iri   string   optional, ontology class of the measured quality
+   *                             → obo:IAO_0000136 (is about) a node of that class
+   *     quantity_kind  string   optional, QUDT quantity kind → qudt:hasQuantityKind
+   *     unit_iri       string   optional, QUDT unit → qudt:hasUnit
+   *
+   * Compatibility with v0.1.0 input: a QUDT quantity-kind IRI given as
+   * property_iri is moved to quantity_kind (quantity kinds are individuals,
+   * not classes).  https://qudt.org/... IRIs are normalised to the canonical
+   * http://qudt.org/... form.
+   */
+
+  $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/dataset-timeseries-CSVW-v0.2.0/schemas/dataset/timeseries/CSVW/specs/schema.oold.generated.json";
+
+  /* German instrument headers are common: transliterate umlauts before slugging. */
+  $translit := function($s) { $replace($replace($replace($replace($s, "ä", "ae"), "ö", "oe"), "ü", "ue"), "ß", "ss") };
+  $slugify  := function($s) { $replace($replace($translit($lowercase($trim($s))), /[^a-z0-9]+/, "-"), /^-+|-+$/, "") };
+  $qudt    := function($iri) { $exists($iri) ? $replace($iri, /^https:\/\/qudt\.org\//, "http://qudt.org/") : undefined };
+  $isQK    := function($iri) { $exists($iri) and $contains($iri, /^https?:\/\/qudt\.org\/vocab\/quantitykind\//) };
+
+  $dsId := $exists(dataset_id) ? dataset_id : "timeseries-dataset-" & $slugify(dataset_name);
+
+  $column := function($c) {(
+    $colId := $dsId & "-col-" & $slugify($c.name);
+    $cls   := $isQK($c.property_iri) ? undefined : $c.property_iri;
+    $qk    := $exists($c.quantity_kind) ? $qudt($c.quantity_kind)
+            : ($isQK($c.property_iri) ? $qudt($c.property_iri) : undefined);
+    {
+      "id":            $colId,
+      "type":          ["csvw:Column"],
+      "col_name":      $c.name,
+      "quantity_kind": $qk,
+      "unit":          $qudt($c.unit_iri),
+      "is_about":      $exists($cls) ? { "id": $colId & "-quality", "type": [$cls] } : undefined
+    }
+  )};
+
+  {
+    "conforms_to":  $schemaUri,
+    "type":         ["dcat:Dataset", "csvw:Table"],
+    "id":           $dsId,
+    "label":        dataset_name,
+    "description":  description,
+    "keywords":     keywords,
+    "format":       format,
+    "source":       source_file,
+    "created":      created,
+    "table_schema": $exists(columns) and $count(columns) > 0 ? {
+      "id":     $dsId & "-schema",
+      "type":   ["csvw:Schema"],
+      "column": [$map(columns, $column)]
+    } : undefined
+  }
+)

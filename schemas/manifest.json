@@ -65,6 +65,13 @@
       "shapePath": "schemas/dataset/nanoindentation/PMDCo/specs/shape.ttl"
     },
     {
+      "path": "schemas/dataset/timeseries/CSVW/specs/schema.oold.yaml",
+      "group": "dataset",
+      "maturity": "draft",
+      "version": "0.2.0",
+      "shapePath": "schemas/dataset/timeseries/CSVW/specs/shape.ttl"
+    },
+    {
       "path": "schemas/expertise/VIVO/specs/schema.oold.yaml",
       "group": "expertise",
       "maturity": "draft",

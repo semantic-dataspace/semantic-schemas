@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`dataset/timeseries/CSVW/` v0.2.0**: schema for tabular measurement data
+  (time series, curves, line scans). Extends `dataset/generic/DCAT`; the
+  dataset is also a `csvw:Table` whose `csvw:tableSchema` lists one
+  `csvw:Column` per described column, with `csvw:name`, QUDT quantity kind
+  (`qudt:hasQuantityKind`), QUDT unit (`qudt:hasUnit`) and, optionally, the
+  ontology class of the measured quality via `obo:IAO_0000136` (is about).
+  Base for use-case dataset schemas. Supersedes `dataset/timeseries/generic`
+  v0.1.0, which was only on the unmerged branch
+  `dataset-timeseries-generic-v0.1.0`; its simplified input is still accepted.
+
 ## [0.8.0] - 2026-07-21
 
 ### Added
@@ -465,7 +479,7 @@ schema CHANGELOGs for the exact old → new IRI mapping).
 
 - Python 3.10+
 
-## [Unreleased]
+## Roadmap
 
 ### Planned
 

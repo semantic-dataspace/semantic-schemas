@@ -1,0 +1,30 @@
+{
+  "dataset_name": "tensile_test_001",
+  "description": "Raw force-displacement data of one uniaxial tensile test on an aluminium sheet specimen (synthetic example).",
+  "format": "ZwickRoell testXpert III TXT",
+  "source_file": "tensile_test_001.TXT",
+  "created": "2026-10-16",
+  "columns": [
+    {
+      "name": "Prüfzeit",
+      "quantity_kind": "http://qudt.org/vocab/quantitykind/Time",
+      "unit_iri": "http://qudt.org/vocab/unit/SEC"
+    },
+    {
+      "name": "Standardkraft",
+      "quantity_kind": "http://qudt.org/vocab/quantitykind/Force",
+      "unit_iri": "http://qudt.org/vocab/unit/N"
+    },
+    {
+      "name": "Standardweg",
+      "property_iri": "https://w3id.org/pmd/tto/TTO_0000005",
+      "quantity_kind": "http://qudt.org/vocab/quantitykind/Displacement",
+      "unit_iri": "http://qudt.org/vocab/unit/MilliM"
+    },
+    {
+      "name": "Dehnung",
+      "property_iri": "https://qudt.org/vocab/quantitykind/Strain",
+      "unit_iri": "http://qudt.org/vocab/unit/PERCENT"
+    }
+  ]
+}
