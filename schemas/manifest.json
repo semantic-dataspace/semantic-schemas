@@ -61,7 +61,7 @@
       "path": "schemas/dataset/nanoindentation/PMDCo/specs/schema.oold.yaml",
       "group": "dataset",
       "maturity": "draft",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "shapePath": "schemas/dataset/nanoindentation/PMDCo/specs/shape.ttl"
     },
     {

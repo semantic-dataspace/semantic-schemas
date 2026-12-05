@@ -1,5 +1,211 @@
-# SHACL shapes for nanoindentation dataset schema — stub, to be extended
-@prefix sh:    <http://www.w3.org/ns/shacl#> .
-@prefix dcat:  <http://www.w3.org/ns/dcat#> .
-@prefix obi:   <http://purl.obolibrary.org/obo/OBI_> .
-@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+# SHACL shape for the Nanoindentation Dataset (PMDCo).
+#
+# Load alongside dataset/timeseries/CSVW/specs/shape.ttl
+# (validates the inherited time-series column model; that shape in turn is
+# loaded alongside dataset/generic/DCAT/specs/shape.ttl).
+#
+# Derived from the PMDCo pattern shapes
+# (https://github.com/materialdigital/core-ontology/tree/main/patterns):
+# "measurement", "measurement datum" and "scalar value specification".
+# The PMDCo shapes are closed; these are open so that labels and DSMS
+# metadata are allowed.
+#
+# Validates:
+#   dcat:Dataset
+#   - at most one obo:OBI_0000312 (is specified output of), an assay
+#   Indentation (the assay the dataset is the specified output of)
+#   - typed obo:OBI_0000070 (assay)
+#   - specified input, if any, is an IRI
+#   - at most one dcterms:identifier (indent index, xsd:integer)
+#   - at most one rdfs:comment (analysis warnings, string)
+#   - process attributes are parameter specifications (pmdco:PMD_0000013)
+#   Parameter specification (pmdco:PMD_0000013)
+#   - exactly one rdfs:label, exactly one qudt:value (xsd:double), at most one qudt:hasUnit IRI
+#   Measurement datum (obo:IAO_0000109)
+#   - is the specified output of exactly one assay
+#   - exactly one rdfs:label
+#   - exactly one obo:IAO_0000221 (is quality measurement of), an IRI with a type
+#   - exactly one obo:OBI_0001938 (has value specification), a scalar value specification
+#   - the quality it measures is the one its value specification specifies
+#   Scalar value specification (obo:OBI_0001931)
+#   - exactly one numeric value (xsd:double), exactly one unit IRI (QUDT),
+#     exactly one obo:OBI_0001927 (specifies value of) IRI
+#   Measured quality (object of obo:IAO_0000221)
+#   - at least one rdf:type IRI, at most one obo:RO_0000080 (quality of) IRI
+
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+@prefix pmdco:   <https://w3id.org/pmd/co/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix shape:   <https://w3id.org/pmd/co/shapes/dataset/nanoindentation/PMDCo/> .
+@base            <https://w3id.org/pmd/co/shapes/dataset/nanoindentation/PMDCo/> .
+
+shape:dataset
+    a sh:NodeShape ;
+    sh:targetClass dcat:Dataset ;
+    sh:property [
+        sh:path obo:OBI_0000312 ;
+        sh:nodeKind sh:IRI ;
+        sh:class obo:OBI_0000070 ;
+        sh:maxCount 1 ;
+        sh:message "A dataset is the specified output of at most one assay (the indentation)." ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:indentation
+    a sh:NodeShape ;
+    sh:targetObjectsOf obo:OBI_0000312 ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue obo:OBI_0000070 ;
+        sh:message "The indentation must be typed obo:OBI_0000070 (assay)." ;
+    ] ;
+    sh:property [
+        sh:path obo:OBI_0000293 ;
+        sh:nodeKind sh:IRI ;
+        sh:message "The specified input of the indentation (the specimen) must be an IRI." ;
+    ] ;
+    sh:property [
+        sh:path dcterms:identifier ;
+        sh:datatype xsd:integer ;
+        sh:maxCount 1 ;
+        sh:message "The indent index must be a single xsd:integer." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:comment ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "Analysis warnings must be a single string." ;
+    ] ;
+    sh:property [
+        sh:path pmdco:PMD_0000009 ;
+        sh:nodeKind sh:IRI ;
+        sh:class pmdco:PMD_0000013 ;
+        sh:message "Process attributes of the indentation must be parameter specifications (pmdco:PMD_0000013)." ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:parameter
+    a sh:NodeShape ;
+    sh:targetClass pmdco:PMD_0000013 ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A parameter specification must have exactly one rdfs:label." ;
+    ] ;
+    sh:property [
+        sh:path qudt:value ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A parameter specification must have exactly one qudt:value (xsd:double)." ;
+    ] ;
+    sh:property [
+        sh:path qudt:hasUnit ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:pattern "^http://qudt\\.org/vocab/unit/" ;
+        sh:message "A parameter unit must be a single QUDT unit IRI." ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:measurementDatum
+    a sh:NodeShape ;
+    sh:targetClass obo:IAO_0000109 ;
+    sh:property [
+        sh:path [ sh:inversePath obo:OBI_0000299 ] ;
+        sh:class obo:OBI_0000070 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A measurement datum is the specified output of exactly one assay (PMDCo measurement datum pattern)." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A measurement datum must have exactly one rdfs:label (the result name)." ;
+    ] ;
+    sh:property [
+        sh:path obo:IAO_0000221 ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node shape:measuredQuality ;
+        sh:message "A measurement datum is the quality measurement of exactly one quality (obo:IAO_0000221)." ;
+    ] ;
+    sh:property [
+        sh:path obo:OBI_0001938 ;
+        sh:nodeKind sh:IRI ;
+        sh:class obo:OBI_0001931 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A measurement datum must have exactly one scalar value specification (obo:OBI_0001938)." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The quality measured (obo:IAO_0000221) must be the quality the value specification specifies (obo:OBI_0001938 / obo:OBI_0001927)." ;
+        sh:select """
+            PREFIX obo: <http://purl.obolibrary.org/obo/>
+            SELECT $this
+            WHERE {
+                $this obo:IAO_0000221 ?measured ;
+                      obo:OBI_0001938/obo:OBI_0001927 ?specified .
+                FILTER (?measured != ?specified)
+            }
+        """ ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:scalarValueSpecification
+    a sh:NodeShape ;
+    sh:targetClass obo:OBI_0001931 ;
+    sh:property [
+        sh:path obo:OBI_0001937 ;
+        sh:datatype xsd:double ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A scalar value specification must have exactly one numeric value (xsd:double)." ;
+    ] ;
+    sh:property [
+        sh:path obo:IAO_0000039 ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:pattern "^http://qudt\\.org/vocab/unit/" ;
+        sh:message "A scalar value specification must have exactly one unit, a QUDT unit IRI." ;
+    ] ;
+    sh:property [
+        sh:path obo:OBI_0001927 ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A scalar value specification specifies the value of exactly one quality (obo:OBI_0001927)." ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:measuredQuality
+    a sh:NodeShape ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:message "The measured quality must be typed with a quality class IRI." ;
+    ] ;
+    sh:property [
+        sh:path obo:RO_0000080 ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A quality is the quality of at most one bearer (obo:RO_0000080)." ;
+    ] .

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schema.simplified.json",
   "title": "Nanoindentation Dataset: PMDCo (Simplified Input)",
-  "description": "User-friendly form for a single nanoindentation indent — the digital twin of one measurement file. Enter the indent metadata and scalar results as a results array. The transform converts this to full OO-LD (MeasurementDatum + ScalarValueSpecification nodes).",
+  "description": "User-friendly form for a single nanoindentation indent, the digital twin of one measurement file. Enter the indent metadata and the scalar results as a results array. The transform converts this to full OO-LD: the indentation (assay), its measurement data with scalar value specifications, and the column descriptions.",
   "type": "object",
   "required": ["dataset_name"],
   "additionalProperties": false,
@@ -12,11 +12,16 @@
       "description": "Human-readable name for this indent dataset.",
       "type": "string",
       "minLength": 1,
-      "examples": ["AA2618 2hr aged Set 2 -- Indent #001"]
+      "examples": ["AA2618 2hr aged Set 2, Indent #001"]
     },
     "dataset_id": {
       "title": "Dataset ID",
       "description": "Optional IRI slug for the RDF node. Auto-derived from dataset_name if omitted.",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "description": "Free-text description of the dataset.",
       "type": "string"
     },
     "indent_index": {
@@ -60,24 +65,25 @@
     },
     "specimen_iri": {
       "title": "Specimen IRI",
-      "description": "Optional IRI of the specimen this indent was performed on. When provided, each quality individual in the RDF graph gains a RO_0000080 (quality_of) link to the specimen, enabling SPARQL queries that retrieve results by property class across specimens.",
+      "description": "Optional IRI of the specimen this indent was performed on. When provided, the indentation gets it as specified input (OBI_0000293) and each result quality a quality_of (RO_0000080) link to it, enabling SPARQL queries that retrieve results by property class across specimens.",
       "type": "string",
       "format": "uri",
       "examples": ["https://example.org/knowledge/specimen/my-specimen-abc123"]
     },
     "columns": {
       "title": "Timeseries Column Specifications",
-      "description": "Semantic column specs from the parser — column name mapped to EMMO property IRI and QUDT unit IRI.",
+      "description": "Column annotations for the load-displacement data, following the dataset/timeseries/CSVW column model.",
       "type": "array",
       "items": {
         "title": "Column Spec",
         "type": "object",
-        "required": ["name", "property_iri", "unit_iri"],
+        "required": ["name"],
         "additionalProperties": false,
         "properties": {
-          "name":         { "title": "Column Name",    "type": "string" },
-          "property_iri": { "title": "Property IRI",   "type": "string" },
-          "unit_iri":     { "title": "Unit IRI",       "type": "string" }
+          "name":          {"title": "Column Name", "description": "Column header exactly as it appears in the data.", "type": "string"},
+          "property_iri":  {"title": "Measured Quantity Class IRI", "description": "EMMO nanoindentation class of the measured quantity; the column is linked to a node of this class via obo:IAO_0000136 (is about).", "type": "string"},
+          "quantity_kind": {"title": "Quantity Kind IRI", "description": "QUDT quantity kind, e.g. http://qudt.org/vocab/quantitykind/Force.", "type": "string"},
+          "unit_iri":      {"title": "Unit IRI", "description": "QUDT unit IRI.", "type": "string"}
         }
       },
       "default": []
@@ -121,15 +127,24 @@
           },
           "value": {
             "title": "Value",
+            "description": "Numeric value of the result.",
             "type": "number",
             "examples": [1.9556, 91.983, 1.00, 46.35]
           },
           "unit": {
             "title": "Unit",
-            "description": "Unit of the value.",
-            "type": "string",
-            "enum": ["GPa", "mN", "um", "%", "-", "uJ"],
+            "description": "Unit of the value: a short code or a full QUDT unit IRI (http://qudt.org/vocab/unit/...).",
+            "anyOf": [
+              {"type": "string", "enum": ["GPa", "mN", "um", "nm", "um2", "mN/um", "%", "-", "uJ", "1/s", "s", "Hz"]},
+              {"type": "string", "pattern": "^http://qudt\\.org/vocab/unit/"}
+            ],
             "default": "GPa"
+          },
+          "type_iri": {
+            "title": "Quality Class IRI",
+            "description": "Optional class IRI of the measured quality. Defaults to the DSMS nanoindentation vocabulary class whose label equals name.",
+            "type": "string",
+            "format": "uri"
           }
         }
       },
@@ -138,13 +153,14 @@
   },
   "examples": [
     {
-      "dataset_name": "AA2618 2hr aged Set 2 -- Indent #001",
+      "dataset_name": "AA2618 2hr aged Set 2, Indent #001",
       "indent_index": 1,
-      "timestamp": "2026-07-16T14:42:54",
+      "timestamp": "2026-07-16T14:42:54+02:00",
       "x_position": 3.21,
       "y_position": 1.05,
       "format": "Anton Paar NHT TXT",
       "analysis_warnings": "hc out of calibrated range [42 nm, 593 nm]",
+      "specimen_iri": "https://example.org/knowledge/specimen/aa2618-set-2",
       "results": [
         { "name": "Hardness HIT",          "value": 1.9556,  "unit": "GPa" },
         { "name": "Elastic Modulus EIT",   "value": 91.983,  "unit": "GPa" },
@@ -153,6 +169,20 @@
         { "name": "Contact Depth hc",      "value": 0.94,    "unit": "um"  },
         { "name": "Elastic Work Ratio nIT","value": 12.23,   "unit": "%"   },
         { "name": "Fit Quality R2",        "value": 0.9998,  "unit": "-"   }
+      ],
+      "columns": [
+        {
+          "name": "Fn (mN)",
+          "property_iri": "https://w3id.org/emmo/domain/nanoindentation#EMMO_9a42c0cf-f0b5-52cd-b56d-5aa83d63688b",
+          "quantity_kind": "http://qudt.org/vocab/quantitykind/Force",
+          "unit_iri": "http://qudt.org/vocab/unit/MilliN"
+        },
+        {
+          "name": "Pd (um)",
+          "property_iri": "https://w3id.org/emmo/domain/nanoindentation#EMMO_ef4c77a5-c561-5edc-8bac-456c20e02ed1",
+          "quantity_kind": "http://qudt.org/vocab/quantitykind/Length",
+          "unit_iri": "http://qudt.org/vocab/unit/MicroM"
+        }
       ]
     }
   ]

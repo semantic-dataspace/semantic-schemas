@@ -23,6 +23,7 @@ All schemas currently available in this repository.
 | Mechanical Material Card | PMDCo | Structured dataset collecting elastic constants, discrete mechanical properties, and a fitted constitutive model for FEM use | [schemas/material-card/mechanical/PMDCo/](schemas/material-card/mechanical/PMDCo/) |
 | Dataset | DCAT | Metadata for a single dataset: name, description, keywords, format, dates, license, and optional links to sub-datasets or documents | [schemas/dataset/generic/DCAT/](schemas/dataset/generic/DCAT/) |
 | Timeseries Dataset | CSVW | A tabular measurement file (time series, curve, line scan) with a CSVW table schema describing each column by measured quantity (QUDT quantity kind, optional ontology class) and QUDT unit; extends Dataset and is the base for use-case dataset schemas | [schemas/dataset/timeseries/CSVW/](schemas/dataset/timeseries/CSVW/) |
+| Nanoindentation Dataset | PMDCo | One indent file: load-displacement columns (extends Timeseries Dataset), the indentation that produced it, and its per-indent results following the PMDCo measurement pattern | [schemas/dataset/nanoindentation/PMDCo/](schemas/dataset/nanoindentation/PMDCo/) |
 | Dataset Catalog | DCAT | A named collection of datasets (dcat:Catalog) grouping members by campaign or provenance context; extends Dataset | [schemas/dataset/catalog/DCAT/](schemas/dataset/catalog/DCAT/) |
 | Workflow | OBI | Multi-step workflow spanning manufacturing, characterization, and simulation; each step references its domain-specific schema instance by IRI | [schemas/workflow/OBI/](schemas/workflow/OBI/) |
 
@@ -40,7 +41,7 @@ All schemas currently available in this repository.
 | `characterization` | 3 | Generic base (`generic/`) and specialised variants (e.g. `tensile-test/`) |
 | `simulation` | 5 | Generic base (`generic/`), model calibration (`model-calibration/`), FEA/CalculiX, MD/LAMMPS, CALPHAD/ThermoCalc |
 | `data-analysis` | 1 | Generic data analysis step base (`generic/`) for OBI DataTransformation workflows |
-| `dataset` | 3 | Dataset metadata (`generic/`), catalog grouping (`catalog/`) following DCAT 3, and annotated tabular data (`timeseries/`) |
+| `dataset` | 5 | Dataset metadata (`generic/`), catalog grouping (`catalog/`) following DCAT 3, annotated tabular data (`timeseries/`), and use-case datasets (`nanoindentation/`, `dsc/`) |
 | `material-card` | 1 | Structured datasets for FEM material input |
 | `workflow` | 1 | Multi-step workflow records |
 
@@ -72,6 +73,10 @@ dataset/
     DCAT/
   timeseries/       ← annotated tabular data, extends dataset/generic/DCAT
     CSVW/           ← column model shared by all time-series use cases
+  nanoindentation/  ← one indent file, extends dataset/timeseries/CSVW
+    PMDCo/
+  dsc/              ← DSC heat-flow dataset
+    PMDCo/
 ```
 
 Use-case dataset schemas (e.g. nanoindentation, tensile test) that need fixed
