@@ -5,7 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-06
+
+Also contains the changes prepared for 0.8.0 in July 2026, which were not
+published then.
 
 ### Added
 
@@ -35,26 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drive paths) and `file://` IRIs in any text file, including notebook outputs, so
   no user name or folder layout of a developer's machine is published.
 
-### Changed
-
-- A package release tag (`vX.Y.Z`) now also creates the GitHub release, with
-  the version's section of this changelog and the merged pull requests as
-  notes, and the built files attached. Release branches (`release/*`) run the
-  checks and build the package. See "Releasing the package" in CONTRIBUTING.md.
-
-### Fixed
-
-- **`dataset/generic/DCAT/` v0.1.2**: the shape accepts every date datatype
-  DCAT 3 allows for `created` and `modified` (`xsd:date`, `xsd:dateTime`,
-  `xsd:gYear`, `xsd:gYearMonth`), not only `xsd:date`.
-- `simulation/generic/PMDCo` workflow notebook: its stored outputs showed
-  node IRIs built from the local folder path (the schema has no `@base`).
-  The notebook now passes `base="https://example.org/"` to `to_graph()`.
-
-## [0.8.0] - 2026-07-21
-
-### Added
-
 - **`simulation/FEA/CalculiX/PMDCo/` v0.1.0**: new schema for finite element
   analysis simulations using CalculiX. Fields: `material_system`, `element_type`,
   `solver_version`, `solver_invocation`, `keywords`. Ontology pattern: OBI
@@ -69,6 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `keywords`. Extends `process-step/PMDCo`.
 
 ### Changed
+
+- A package release tag (`vX.Y.Z`) now also creates the GitHub release, with
+  the version's section of this changelog and the merged pull requests as
+  notes, and the built files attached. Release branches (`release/*`) run the
+  checks and build the package. See "Releasing the package" in CONTRIBUTING.md.
 
 - **`simulation/generic/PMDCo/` v0.3.0**: now formally extends
   `process-step/PMDCo` via `allOf + $ref`. Added `operator` field
@@ -88,6 +76,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   auto-merge behaviour; the "What does NOT carry over" section replaced by
   "What carries over automatically" covering both JSON Schema rules and
   context merging. Known limitations table and decision guide updated.
+
+### Fixed
+
+- **`dataset/generic/DCAT/` v0.1.2**: the shape accepts every date datatype
+  DCAT 3 allows for `created` and `modified` (`xsd:date`, `xsd:dateTime`,
+  `xsd:gYear`, `xsd:gYearMonth`), not only `xsd:date`.
+- `simulation/generic/PMDCo` workflow notebook: its stored outputs showed
+  node IRIs built from the local folder path (the schema has no `@base`).
+  The notebook now passes `base="https://example.org/"` to `to_graph()`.
 
 ---
 
