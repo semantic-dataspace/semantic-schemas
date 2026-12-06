@@ -112,14 +112,16 @@ thermogram, a sensor log, ...), only the **column descriptions** go into the
 knowledge graph: column name, unit, and what the column measures. The
 numbers stay in the attached file or dataframe.
 
-**For a new schema, extend
-[`dataset/timeseries/CSVW`](../schemas/dataset/timeseries/CSVW/README.md)
-via `allOf`.** It defines the column model (W3C CSVW table schema, QUDT
-units and quantity kinds, `obo:IAO_0000136` to the measured quality) and its
-transform writes the columns. Copy its `$column` function and `table_schema`
-block into your transform, as
-[`dataset/nanoindentation/PMDCo`](../schemas/dataset/nanoindentation/PMDCo/README.md)
-does. Do not define a different column model.
+**For a new schema, use
+[`dataset/timeseries/CSVW`](../schemas/dataset/timeseries/CSVW/README.md).**
+It defines the column model (W3C CSVW table schema, QUDT units and quantity
+kinds, `obo:IAO_0000136` to the measured quality) and its transform writes
+the columns. A measurement schema includes a dataset of that schema as a
+specified output (composition, `$ref` in a property), as
+[`characterization/nanoindentation/PMDCo`](../schemas/characterization/nanoindentation/PMDCo/README.md)
+does; a schema whose record is the data file itself extends it via `allOf`.
+Either way, copy its `$column` function and `table_schema` block into your
+transform. Do not define a different column model.
 
 ### Who writes the column descriptions
 
@@ -128,7 +130,7 @@ Exactly one of two places writes them. Nothing has to be configured: the
 
 | The schema's transform... | Written by | Example schemas |
 |---|---|---|
-| writes `csvw:Column` nodes | the transform | `dataset/timeseries/CSVW` and every schema extending it (e.g. `dataset/nanoindentation/PMDCo`) |
+| writes `csvw:Column` nodes | the transform | `dataset/timeseries/CSVW`, every schema extending it, and measurement schemas that include it (e.g. `characterization/nanoindentation/PMDCo`) |
 | writes no `csvw:Column` nodes | the `Transformer`, after the transform, from the parser's column annotations | `characterization/tensile-test/*` |
 
 If the transform output already contains `csvw:Column` nodes, the

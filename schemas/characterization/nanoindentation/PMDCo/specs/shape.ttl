@@ -1,8 +1,8 @@
-# SHACL shape for the Nanoindentation Dataset (PMDCo).
+# SHACL shape for the Nanoindentation (PMDCo).
 #
-# Load alongside dataset/timeseries/CSVW/specs/shape.ttl
-# (validates the inherited time-series column model; that shape in turn is
-# loaded alongside dataset/generic/DCAT/specs/shape.ttl).
+# Load alongside dataset/timeseries/CSVW/specs/shape.ttl and
+# dataset/generic/DCAT/specs/shape.ttl
+# (they validate the embedded load-displacement dataset and its columns).
 #
 # Derived from the PMDCo pattern shapes
 # (https://github.com/materialdigital/core-ontology/tree/main/patterns):
@@ -11,13 +11,14 @@
 # metadata are allowed.
 #
 # Validates:
-#   dcat:Dataset
-#   - at most one obo:OBI_0000312 (is specified output of), an assay
-#   Indentation (the assay the dataset is the specified output of)
+#   Indentation (chameo:Nanoindentation)
 #   - typed obo:OBI_0000070 (assay)
-#   - specified input, if any, is an IRI
+#   - exactly one dcterms:conformsTo IRI, exactly one rdfs:label
+#   - realizes (obo:BFO_0000055) at least one evaluant role (obo:OBI_0000067)
+#   - at least one specified input (the specimen), an IRI
 #   - at most one dcterms:identifier (indent index, xsd:integer)
-#   - at most one rdfs:comment (analysis warnings, string)
+#   - rdfs:comment values (description, analysis warnings) are strings
+#   - at most one specified output that is a dataset (csvw:Table)
 #   Measurement datum (obo:IAO_0000109)
 #   - is the specified output of exactly one assay
 #   - exactly one rdfs:label
@@ -30,41 +31,49 @@
 #   Measured quality (object of obo:IAO_0000221)
 #   - at least one rdf:type IRI, at most one obo:RO_0000080 (quality of) IRI
 
-@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix chameo:  <https://w3id.org/emmo/domain/characterisation-methodology/chameo#> .
+@prefix csvw:    <http://www.w3.org/ns/csvw#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix obo:     <http://purl.obolibrary.org/obo/> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
-@prefix shape:   <https://w3id.org/pmd/co/shapes/dataset/nanoindentation/PMDCo/> .
-@base            <https://w3id.org/pmd/co/shapes/dataset/nanoindentation/PMDCo/> .
-
-shape:dataset
-    a sh:NodeShape ;
-    sh:targetClass dcat:Dataset ;
-    sh:property [
-        sh:path obo:OBI_0000312 ;
-        sh:nodeKind sh:IRI ;
-        sh:class obo:OBI_0000070 ;
-        sh:maxCount 1 ;
-        sh:message "A dataset is the specified output of at most one assay (the indentation)." ;
-    ] ;
-    sh:closed false ;
-    sh:ignoredProperties ( rdf:type ) .
+@prefix shape:   <https://w3id.org/pmd/co/shapes/characterization/nanoindentation/PMDCo/> .
+@base            <https://w3id.org/pmd/co/shapes/characterization/nanoindentation/PMDCo/> .
 
 shape:indentation
     a sh:NodeShape ;
-    sh:targetObjectsOf obo:OBI_0000312 ;
+    sh:targetClass chameo:Nanoindentation ;
     sh:property [
         sh:path rdf:type ;
         sh:hasValue obo:OBI_0000070 ;
         sh:message "The indentation must be typed obo:OBI_0000070 (assay)." ;
     ] ;
     sh:property [
+        sh:path dcterms:conformsTo ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An indentation must declare dcterms:conformsTo pointing to the versioned schema IRI." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An indentation must have exactly one rdfs:label (the test name)." ;
+    ] ;
+    sh:property [
+        sh:path obo:BFO_0000055 ;
+        sh:class obo:OBI_0000067 ;
+        sh:minCount 1 ;
+        sh:message "An indentation must realize at least one evaluant role (obo:OBI_0000067) via obo:BFO_0000055." ;
+    ] ;
+    sh:property [
         sh:path obo:OBI_0000293 ;
         sh:nodeKind sh:IRI ;
-        sh:message "The specified input of the indentation (the specimen) must be an IRI." ;
+        sh:minCount 1 ;
+        sh:message "An indentation must have at least one specified input (the specimen IRI)." ;
     ] ;
     sh:property [
         sh:path dcterms:identifier ;
@@ -75,8 +84,13 @@ shape:indentation
     sh:property [
         sh:path rdfs:comment ;
         sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:message "Analysis warnings must be a single string." ;
+        sh:message "Description and analysis warnings must be strings." ;
+    ] ;
+    sh:property [
+        sh:path obo:OBI_0000299 ;
+        sh:qualifiedValueShape [ sh:class csvw:Table ] ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "An indentation has at most one load-displacement dataset (csvw:Table) as specified output." ;
     ] ;
     sh:closed false ;
     sh:ignoredProperties ( rdf:type ) .

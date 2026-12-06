@@ -1,24 +1,24 @@
 (
   /*
-   * Nanoindentation Dataset (PMDCo): simplified JSON → OO-LD JSON
+   * Nanoindentation (PMDCo): simplified JSON → OO-LD JSON
    *
-   * Produces one dcat:Dataset / csvw:Table document for a single indent file:
-   *   - the indentation (OBI assay) that produced the dataset,
+   * Produces one indentation (OBI assay, chameo:Nanoindentation) with
+   *   - the evaluant role it realizes and the specimen as specified input,
    *   - per-indent results following the PMDCo measurement pattern
    *     (measurement datum → quality, scalar value specification → same quality),
-   *   - the load-displacement column descriptions (dataset/timeseries/CSVW).
+   *   - the load-displacement dataset as a further specified output, a node
+   *     that conforms to dataset/timeseries/CSVW (columns in its column model).
    *
    * Input fields (see schema.simplified.json):
-   *   dataset_name           string   required
-   *   dataset_id             string   optional, derived from dataset_name if omitted
+   *   test_name              string   required
+   *   specimen_iri           string   required, IRI of the indented specimen
+   *   test_id                string   optional, derived from test_name if omitted
    *   description            string   optional
+   *   test_date              string   optional, ISO 8601 date-time
    *   indent_index           integer  optional (1-based)
-   *   timestamp              string   optional, ISO 8601 date-time
    *   x_position             number   optional (mm), not yet written to RDF (see below)
    *   y_position             number   optional (mm), not yet written to RDF (see below)
-   *   format                 string   optional, default "Anton Paar NHT TXT"
    *   analysis_warnings      string   optional
-   *   specimen_iri           string   optional, IRI of the indented specimen
    *   results                array    optional
    *     name                 string   e.g. "Hardness HIT"
    *     value                number
@@ -26,7 +26,11 @@
    *                                   or full QUDT unit IRI
    *     type_iri             string   optional, quality class IRI; default: looked
    *                                   up from name in the DSMS nanoindentation vocabulary
-   *   columns                array    optional: timeseries column descriptions
+   *   format                 string   optional, default "Anton Paar NHT TXT"
+   *   source_file            string   optional, name of the instrument file
+   *   columns                array    optional: column descriptions of the
+   *                                   load-displacement data; the dataset node
+   *                                   is written only when columns are given
    *     name                 string   column header as it appears in the data
    *     property_iri         string   optional, EMMO nanoindentation class of the
    *                                   measured quantity → obo:IAO_0000136 (is about)
@@ -36,24 +40,28 @@
    * x_position / y_position are accepted but not yet written to RDF: PMDCo has
    * no agreed pattern for a stage position yet (see semantic-schemas#11).
    *
-   * Columns follow the dataset/timeseries/CSVW column model; the $column
-   * function and table_schema block below must stay in sync with that
-   * schema's transform.
+   * The dataset node follows dataset/timeseries/CSVW; the $column function and
+   * the table_schema block below must stay in sync with that schema's transform.
    */
 
-  $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/dataset-nanoindentation-PMDCo-v0.2.0/schemas/dataset/nanoindentation/PMDCo/specs/schema.oold.generated.json";
+  $schemaUri := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/characterization-nanoindentation-PMDCo-v0.1.0/schemas/characterization/nanoindentation/PMDCo/specs/schema.oold.generated.json";
+  $csvwUri   := "https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/dataset-timeseries-CSVW-v0.2.0/schemas/dataset/timeseries/CSVW/specs/schema.oold.generated.json";
 
   /* ── Short unit code → full QUDT IRI; full IRIs pass through ─────────── */
+  /* 1 mN/µm = 1 kN/m (QUDT has no MilliN-PER-MicroM).                      */
   $unitMap := {
     "GPa":   "http://qudt.org/vocab/unit/GigaPA",
+    "MPa":   "http://qudt.org/vocab/unit/MegaPA",
     "mN":    "http://qudt.org/vocab/unit/MilliN",
     "um":    "http://qudt.org/vocab/unit/MicroM",
     "nm":    "http://qudt.org/vocab/unit/NanoM",
     "um2":   "http://qudt.org/vocab/unit/MicroM2",
-    "mN/um": "http://qudt.org/vocab/unit/MilliN-PER-MicroM",
+    "nm2":   "http://qudt.org/vocab/unit/NanoM2",
+    "mN/um": "http://qudt.org/vocab/unit/KiloN-PER-M",
     "%":     "http://qudt.org/vocab/unit/PERCENT",
     "-":     "http://qudt.org/vocab/unit/UNITLESS",
     "uJ":    "http://qudt.org/vocab/unit/MicroJ",
+    "nJ":    "http://qudt.org/vocab/unit/NanoJ",
     "1/s":   "http://qudt.org/vocab/unit/PER-SEC",
     "s":     "http://qudt.org/vocab/unit/SEC",
     "Hz":    "http://qudt.org/vocab/unit/HZ"
@@ -89,13 +97,14 @@
   /* ── Identifiers ──────────────────────────────────────────────────────── */
   $translit := function($s) { $replace($replace($replace($replace($s, "ä", "ae"), "ö", "oe"), "ü", "ue"), "ß", "ss") };
   $slugify  := function($s) { $replace($replace($translit($lowercase($trim($s))), /[^a-z0-9]+/, "-"), /^-+|-+$/, "") };
-  $dsId     := $exists(dataset_id) ? dataset_id : "nanoindentation-dataset-" & $slugify(dataset_name);
-  $indentId := $dsId & "-indentation";
+  $testId   := $exists(test_id) ? test_id : "nanoindentation-" & $slugify(test_name);
+  $roleId   := $testId & "-evaluant-role";
+  $dsId     := $testId & "-data";
   $specimen := specimen_iri;
 
   /* ── Per-indent results (PMDCo measurement / measurement datum pattern) ─ */
   $result := function($r) {(
-    $base    := $indentId & "-result-" & $slugify($r.name);
+    $base    := $testId & "-result-" & $slugify($r.name);
     $unit    := $lookup($unitMap, $r.unit) ? $lookup($unitMap, $r.unit) : $r.unit;
     $qType   := $exists($r.type_iri) ? $r.type_iri
               : ($lookup($qualityMap, $r.name) ? $lookup($qualityMap, $r.name) : $r.name);
@@ -119,7 +128,7 @@
     }
   )};
 
-  /* ── Timeseries columns (dataset/timeseries/CSVW column model) ────────── */
+  /* ── Columns (dataset/timeseries/CSVW column model) ─────────────────── */
   $qudt   := function($iri) { $exists($iri) ? $replace($iri, /^https:\/\/qudt\.org\//, "http://qudt.org/") : undefined };
   $isQK   := function($iri) { $exists($iri) and $contains($iri, /^https?:\/\/qudt\.org\/vocab\/quantitykind\//) };
   $column := function($c) {(
@@ -139,25 +148,29 @@
 
   /* ── Assemble OO-LD output (undefined values are dropped) ─────────────── */
   {
-    "conforms_to": $schemaUri,
-    "type":        ["dcat:Dataset", "csvw:Table", "obo:IAO_0000100"],
-    "id":          $dsId,
-    "label":       dataset_name,
-    "description": description,
-    "format":      $exists(format) ? format : "Anton Paar NHT TXT",
-    "created":     timestamp,
-    "produced_by": {
-      "id":                    $indentId,
-      "type":                  ["obo:OBI_0000070", "chameo:Nanoindentation"],
-      "indent_index":          indent_index,
-      "analysis_warnings":     analysis_warnings,
-      "has_specified_input":   $specimen,
-      "measured_properties":   $exists(results) and $count(results) > 0 ? [$map(results, $result)] : undefined
-    },
-    "table_schema": $exists(columns) and $count(columns) > 0 ? {
-      "id":     $dsId & "-schema",
-      "type":   ["csvw:Schema"],
-      "column": [$map(columns, $column)]
+    "conforms_to":         $schemaUri,
+    "type":                ["obo:OBI_0000070", "chameo:Nanoindentation"],
+    "id":                  $testId,
+    "label":               test_name,
+    "description":         description,
+    "date":                test_date,
+    "indent_index":        indent_index,
+    "analysis_warnings":   analysis_warnings,
+    "realizes":            [{"type": ["obo:OBI_0000067"], "id": $roleId, "realized_in": $testId}],
+    "has_specified_input": [$specimen],
+    "measured_properties": $exists(results) and $count(results) > 0 ? [$map(results, $result)] : undefined,
+    "has_dataset":         $exists(columns) and $count(columns) > 0 ? {
+      "conforms_to":  $csvwUri,
+      "type":         ["dcat:Dataset", "csvw:Table", "obo:IAO_0000100"],
+      "id":           $dsId,
+      "label":        test_name & ": load-displacement data",
+      "format":       $exists(format) ? format : "Anton Paar NHT TXT",
+      "source":       source_file,
+      "table_schema": {
+        "id":     $dsId & "-schema",
+        "type":   ["csvw:Schema"],
+        "column": [$map(columns, $column)]
+      }
     } : undefined
   }
 )

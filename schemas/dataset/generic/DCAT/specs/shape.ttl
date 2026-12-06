@@ -9,8 +9,8 @@
 #   - must have rdfs:label
 #   - date fields (created, modified), if present, must be typed xsd:date,
 #     xsd:dateTime, xsd:gYear or xsd:gYearMonth, the datatypes DCAT 3 allows
-#     for dates (this schema itself writes xsd:date; extending schemas such
-#     as dataset/nanoindentation/PMDCo may write xsd:dateTime)
+#     for dates (this schema itself writes xsd:date; extending schemas may
+#     write xsd:dateTime)
 #   - has_part (dcterms:hasPart) values must be IRIs
 #
 # Subclass shapes (e.g. dataset/catalog/DCAT) add further constraints

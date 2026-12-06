@@ -1,30 +1,35 @@
 {
-  "dataset_name": "Indent 001, AA2618 specimen 1",
-  "description": "Load-displacement curve for indent #1 at grid position (0.00, 0.00) mm.",
+  "test_name": "Specimen 1, Indent #001",
+  "specimen_iri": "https://example.org/knowledge/specimen/specimen-1",
+  "description": "Indent #1 at grid position (0.00, 0.00) mm.",
+  "test_date": "2026-02-26T10:15:33Z",
   "indent_index": 1,
-  "timestamp": "2026-02-26T10:15:33Z",
   "x_position": 0.0,
   "y_position": 0.0,
-  "format": "Anton Paar NHT TXT",
   "analysis_warnings": "hc out of calibrated range [42 nm, 593 nm]",
-  "specimen_iri": "https://example.org/knowledge/specimen/aa2618-specimen-1",
   "results": [
     {
       "name": "Hardness HIT",
       "value": 1.45,
-      "unit": "http://qudt.org/vocab/unit/GigaPA"
+      "unit": "GPa"
     },
     {
       "name": "Indentation Modulus EIT",
       "value": 78.3,
-      "unit": "http://qudt.org/vocab/unit/GigaPA"
+      "unit": "GPa"
     },
     {
       "name": "Maximum Depth hmax",
       "value": 1980,
-      "unit": "http://qudt.org/vocab/unit/NanoM"
+      "unit": "nm"
+    },
+    {
+      "name": "Contact Stiffness S",
+      "value": 0.215,
+      "unit": "mN/um"
     }
   ],
+  "format": "Anton Paar NHT TXT",
   "columns": [
     {
       "name": "Fn (mN)",

@@ -16,8 +16,7 @@ Versions follow [Semantic Versioning](https://semver.org/):
 - `specs/shape.ttl`: `created` and `modified` accept every date datatype
   DCAT 3 allows (`xsd:date`, `xsd:dateTime`, `xsd:gYear`, `xsd:gYearMonth`)
   instead of `xsd:date` only. This schema still writes `xsd:date`; extending
-  schemas that record a timestamp (e.g. `dataset/nanoindentation/PMDCo`) no
-  longer fail validation. Source:
+  schemas that record a timestamp no longer fail validation. Source:
   [DCAT 3, dcterms:issued / dcterms:modified](https://www.w3.org/TR/vocab-dcat-3/#Property:resource_release_date).
 
 ---

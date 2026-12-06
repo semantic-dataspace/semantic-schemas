@@ -238,10 +238,10 @@ def test_timeseries_transformer_graph_has_one_table_with_described_columns(
 
 
 # ---------------------------------------------------------------------------
-# dataset/nanoindentation/PMDCo: Anton Paar NHT indent parser
+# characterization/nanoindentation/PMDCo: Anton Paar NHT indent parser
 # ---------------------------------------------------------------------------
 
-NANO_SCHEMA_DIR = SCHEMAS_ROOT / "dataset" / "nanoindentation" / "PMDCo"
+NANO_SCHEMA_DIR = SCHEMAS_ROOT / "characterization" / "nanoindentation" / "PMDCo"
 NANO_FILE       = NANO_SCHEMA_DIR / "docs" / "example_anton_paar_nht_en.txt"
 NANO_PARSER_MODULE = "semantic_transformers.parsers.characterization.nanoindentation.anton_paar_nht"
 

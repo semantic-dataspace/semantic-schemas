@@ -29,7 +29,8 @@ experiment. Every lab measures different things, so the schema fixes only the
 | You have ... | Do this |
 |---|---|
 | A new file layout (new machine, partner, export template) | Write a **mapping profile** for it in semantic-transformers (`MappingParser`). No new schema. |
-| An experiment type that needs fixed metadata next to the data (e.g. indent position for nanoindentation) | Write a **use-case schema** that extends this one (see below). |
+| A measurement whose data is a table (e.g. a nanoindentation) | Record the measurement with a **characterization schema** that includes a dataset of this schema, like [`characterization/nanoindentation/PMDCo`](../../../characterization/nanoindentation/PMDCo/README.md) (see below). |
+| A kind of data file that always needs extra metadata of its own | Write a **use-case dataset schema** that extends this one (see below). |
 | Results computed from the data (Young's modulus, Rp0.2, ...) | Record them on the characterization or evaluation k-item, not here. |
 
 ---
@@ -150,35 +151,51 @@ as `property_iri` to `quantity_kind` automatically and normalises
 
 ---
 
-## Extending for a use case
+## Using it in other schemas
 
-A use-case schema adds fixed metadata and inherits the column model unchanged:
+**In a measurement (composition).** A characterization schema records the
+measurement as the root and the data file as one of its specified outputs.
+The property points to this schema with `$ref`, and its transform writes the
+dataset node with `conforms_to` set to this schema's `x-schema-uri`, so this
+schema's shape validates it:
+
+```yaml
+# schemas/characterization/nanoindentation/PMDCo/specs/schema.oold.yaml
+"@context":
+  has_dataset:             # obo:OBI_0000299 (has specified output)
+    "@id": "http://purl.obolibrary.org/obo/OBI_0000299"
+  table_schema: ...        # mirror the column-model terms of this schema
+properties:
+  has_dataset:
+    $ref: "../../../../dataset/timeseries/CSVW/specs/schema.oold.yaml"
+```
+
+Declare the dependency in `x-schema-dependencies` and load this schema's
+shape (and the DCAT shape) together with the measurement's shape. JSON-LD
+does not follow a `$ref` inside a property, so the measurement schema repeats
+the `@context` terms of the column model it uses.
+
+**As a dataset with extra metadata (inheritance).** A use-case dataset schema
+extends this one with `allOf` and adds only its own fields; it inherits the
+column model unchanged:
 
 ```yaml
 # schemas/dataset/<use-case>/<Ontology>/specs/schema.oold.yaml
 allOf:
   - $ref: "../../../timeseries/CSVW/specs/schema.oold.yaml"
-
-"@context":
-  indent_index:            # only the new fields
-    "@id": "https://w3id.org/dsms/nanoindentation/indentIndex"
-
-properties:
-  indent_index:
-    type: integer
 ```
 
-Its transform should emit `table_schema` with the same structure as this
-schema's transform, so the columns validate against this schema's shape. Do
-not redefine `table_schema`, `column`, `col_name`, `quantity_kind`, `unit` or
-`is_about`.
+In both cases the transform emits `table_schema` with the same structure as
+this schema's transform, so the columns validate against this schema's
+shape. Do not redefine `table_schema`, `column`, `col_name`, `quantity_kind`,
+`unit` or `is_about`.
 
 ---
 
 ## Further reading
 
 - [Usage guide](../../../../docs/6_usage-guide.md): how to convert `example.input.json` to RDF and validate it with SHACL
-- [Schema patterns](../../../../docs/4_schema-patterns.md): inheritance via `allOf`
+- [Schema patterns](../../../../docs/4_schema-patterns.md): inheritance via `allOf` and composition via `$ref` in a property
 - [CSV on the Web metadata vocabulary](https://www.w3.org/TR/tabular-metadata/)
 - [QUDT](https://qudt.org/) and the [PMDCo QUDT pattern](https://github.com/materialdigital/core-ontology/tree/main/patterns/qudt%20quantity%20value)
 
@@ -188,6 +205,8 @@ not redefine `table_schema`, `column`, `col_name`, `quantity_kind`, `unit` or
 
 - [Dataset (DCAT)](../../generic/DCAT/README.md): the base this schema extends
 - [Dataset Catalog (DCAT)](../../catalog/DCAT/README.md): groups datasets, e.g. one measurement series
+- [Nanoindentation (PMDCo)](../../../characterization/nanoindentation/PMDCo/README.md):
+  a measurement that includes its load-displacement data as a dataset of this schema
 - [Tensile Test (TTO)](../../../characterization/tensile-test/TTO/README.md):
   process-level schema. The time-series descriptors that the semantic-transformers
   `Transformer` attaches to it still use an older column pattern (`csvw:column`

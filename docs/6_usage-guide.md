@@ -214,12 +214,13 @@ conforms, violations = catalog.validate(graph, also=[generic])
 ```
 
 The shape file itself documents which base shape to load alongside it
-(look for a `Load alongside` comment near the top). Longer chains work the
-same way: a nanoindentation dataset is checked with its own shape plus those
-of `dataset/timeseries/CSVW` and `dataset/generic/DCAT`:
+(look for a `Load alongside` comment near the top). Schemas that include
+another schema work the same way: a nanoindentation is checked with its own
+shape plus those of `dataset/timeseries/CSVW` and `dataset/generic/DCAT` for
+its load-displacement dataset:
 
 ```python
-nano = Schema(Path("schemas/dataset/nanoindentation/PMDCo"))
+nano = Schema(Path("schemas/characterization/nanoindentation/PMDCo"))
 csvw = Schema(Path("schemas/dataset/timeseries/CSVW"))
 dcat = Schema(Path("schemas/dataset/generic/DCAT"))
 

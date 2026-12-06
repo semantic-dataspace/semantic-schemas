@@ -34,8 +34,9 @@
 #   - QUDT quantity kinds are individuals, not classes: always via
 #     qudt:hasQuantityKind, never via rdf:type.
 #
-# Use-case schemas (e.g. a nanoindentation dataset) extend this schema via
-# allOf and add fixed metadata; they do not redefine the column model.
+# Measurement schemas include a dataset of this schema as a specified output
+# (e.g. characterization/nanoindentation/PMDCo); use-case dataset schemas
+# extend it via allOf. Neither redefines the column model.
 
 allOf:
   - $ref: "../../../generic/DCAT/specs/schema.oold.yaml"
