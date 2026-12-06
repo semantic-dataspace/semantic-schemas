@@ -1,0 +1,390 @@
+# OO-LD Schema for a Nanoindentation (PMDCo measurement pattern)
+# Ontology: Platform MaterialDigital Core Ontology (PMDCo) with OBI/IAO,
+#           CHAMEO for the indentation class, DSMS nanoindentation vocabulary
+#           for the result qualities.
+#
+# One indentation (one indent, typically one instrument file): the assay, the
+# specimen it was performed on, the scalar results the instrument software
+# computed for it, and its load-displacement data as a dataset.
+#
+# Extends process-step/PMDCo like characterization/tensile-test/PMDCo. The
+# load-displacement data is an embedded dataset that conforms to
+# dataset/timeseries/CSVW (composition, see x-schema-dependencies).
+#
+# PMDCo patterns applied (https://github.com/materialdigital/core-ontology/tree/main/patterns):
+#   - Measurement:                 the indentation is an assay that realizes an
+#                                  evaluant role; its specified input is the
+#                                  specimen, its specified outputs are the
+#                                  measurement data and the dataset
+#   - Measurement datum:           datum → is quality measurement of → quality,
+#                                  datum → has value specification → value spec
+#   - Scalar value specification:  numeric value + unit (QUDT unit IRI),
+#                                  specifies value of → the same quality
+#   - Material property (quality): quality typed with a DSMS nanoindentation
+#                                  class, quality of → specimen
+#
+# Graph pattern:
+#
+#   Indentation  [obo:OBI_0000070 assay, chameo:Nanoindentation]
+#     dcterms:conformsTo ─────────── this schema (versioned IRI)
+#     rdfs:label, dcterms:date, rdfs:comment (description, analysis warnings)
+#     dcterms:identifier ─────────── indent index (xsd:integer)  (optional)
+#     obo:BFO_0000055 (realizes) ──► EvaluantRole  [obo:OBI_0000067]
+#     obo:OBI_0000293 (has specified input) ──► specimen IRI  [× 1+]
+#     obo:OBI_0000299 (has specified output) ──► MeasurementDatum (obo:IAO_0000109)  [× 0..N]
+#       rdfs:label ──────────────── result name (Hardness HIT, ...)
+#       obo:IAO_0000221 (is quality measurement of) ──► quality  [a dnano:<Class>]
+#         obo:RO_0000080 (quality of) ──► specimen IRI
+#       obo:OBI_0001938 (has value specification) ──► ScalarValueSpecification (obo:OBI_0001931)
+#         obo:OBI_0001937 ──── numeric value (xsd:double)
+#         obo:IAO_0000039 ──── QUDT unit IRI
+#         obo:OBI_0001927 (specifies value of) ──► the same quality
+#     obo:OBI_0000299 (has specified output) ──► Dataset  [dcat:Dataset, csvw:Table, obo:IAO_0000100]  (optional)
+#       dcterms:conformsTo ──────── dataset/timeseries/CSVW (versioned IRI)
+#       csvw:tableSchema ─► csvw:Schema ─► csvw:column ─► csvw:Column  (see dataset/timeseries/CSVW)
+#
+# The session (all indents on a specimen) and the parent experiment are DSMS
+# linked k-items, not schema fields.
+
+allOf:
+  - $ref: "../../../../process-step/PMDCo/specs/schema.oold.yaml"
+
+"@context":
+  conforms_to:
+    "@id": "http://purl.org/dc/terms/conformsTo"
+    "@type": "@id"
+  dcat:    "http://www.w3.org/ns/dcat#"
+  csvw:    "http://www.w3.org/ns/csvw#"
+  chameo:  "https://w3id.org/emmo/domain/characterisation-methodology/chameo#"
+  dnano:   "https://w3id.org/dsms/nanoindentation/"
+  description:
+    "@id": "http://www.w3.org/2000/01/rdf-schema#comment"
+  # obo:BFO_0000055 (realizes): the assay realizes the evaluant role
+  realizes:
+    "@id": "http://purl.obolibrary.org/obo/BFO_0000055"
+    "@type": "@id"
+    "@container": "@set"
+  # obo:BFO_0000054 (realized in): set on the role node, pointing back to the assay
+  realized_in:
+    "@id": "http://purl.obolibrary.org/obo/BFO_0000054"
+    "@type": "@id"
+  indent_index:
+    "@id": "http://purl.org/dc/terms/identifier"
+    "@type": "xsd:integer"
+  analysis_warnings:
+    "@id": "http://www.w3.org/2000/01/rdf-schema#comment"
+  # obo:OBI_0000299 (has specified output): the measurement data
+  measured_properties:
+    "@id": "http://purl.obolibrary.org/obo/OBI_0000299"
+    "@container": "@set"
+  # Measurement datum → quality (PMDCo measurement datum pattern)
+  is_quality_measurement_of:
+    "@id": "http://purl.obolibrary.org/obo/IAO_0000221"
+  # quality_type maps to rdf:type via full IRI to avoid @type keyword handling in nested objects
+  quality_type:
+    "@id": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    "@type": "@id"
+  quality_of:
+    "@id": "http://purl.obolibrary.org/obo/RO_0000080"
+    "@type": "@id"
+  has_value_spec:
+    "@id": "http://purl.obolibrary.org/obo/OBI_0001938"
+  result_value:
+    "@id": "http://purl.obolibrary.org/obo/OBI_0001937"
+    "@type": "xsd:double"
+  result_unit:
+    "@id": "http://purl.obolibrary.org/obo/IAO_0000039"
+    "@type": "@id"
+  specifies_value_of:
+    "@id": "http://purl.obolibrary.org/obo/OBI_0001927"
+    "@type": "@id"
+  # obo:OBI_0000299 (has specified output): the load-displacement dataset
+  has_dataset:
+    "@id": "http://purl.obolibrary.org/obo/OBI_0000299"
+  # ── dataset/timeseries/CSVW terms used by the embedded dataset ──
+  # (mirrored: JSON-LD does not follow a $ref inside a property)
+  format:
+    "@id": "http://purl.org/dc/terms/format"
+  source:
+    "@id": "http://purl.org/dc/terms/source"
+  table_schema:
+    "@id": "http://www.w3.org/ns/csvw#tableSchema"
+    "@type": "@id"
+  column:
+    "@id": "http://www.w3.org/ns/csvw#column"
+    "@type": "@id"
+    "@container": "@set"
+  col_name:
+    "@id": "http://www.w3.org/ns/csvw#name"
+  quantity_kind:
+    "@id": "http://qudt.org/schema/qudt/hasQuantityKind"
+    "@type": "@id"
+  unit:
+    "@id": "http://qudt.org/schema/qudt/hasUnit"
+    "@type": "@id"
+  is_about:
+    "@id": "http://purl.obolibrary.org/obo/IAO_0000136"
+    "@type": "@id"
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$comment: >-
+  PMDCo measurement pattern schema for one nanoindentation (one indent): the
+  assay, its scalar results and its load-displacement data.
+x-schema-version: '0.1.0'
+x-schema-uri: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/characterization-nanoindentation-PMDCo-v0.1.0/schemas/characterization/nanoindentation/PMDCo/specs/schema.oold.generated.json'
+x-maturity: 'draft'
+x-process-step:
+  category: characterization
+x-schema-dependencies:
+  - schema-id: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/process-step-PMDCo-v0.3.1/schemas/process-step/PMDCo/specs/schema.oold.generated.json'
+    compatible-versions:
+      - '0.3.1'
+    property: (base schema via allOf)
+  - schema-id: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/dataset-timeseries-CSVW-v0.2.0/schemas/dataset/timeseries/CSVW/specs/schema.oold.generated.json'
+    compatible-versions:
+      - '0.2.0'
+    property: has_dataset
+# x-transformers lists the backend parser IDs that can ingest instrument files for this schema.
+# The webform-builder adapter uses this to inject a File upload field into the form and expose
+# Webform.transformers to the consuming application.  The application is responsible for routing
+# the uploaded file to the appropriate backend service and pre-filling the form with its output.
+# Supported IDs: anton_paar_nht (Anton Paar NHT individual indent files, .TXT format).
+x-transformers: [anton_paar_nht]
+title: Nanoindentation (PMDCo)
+description: >-
+  One nanoindentation (one indent): the specimen it was performed on, the
+  scalar results computed for it and its load-displacement data.
+type: object
+
+required:
+  - type
+  - id
+  - label
+  - realizes
+  - has_specified_input
+
+properties:
+
+  type:
+    title: Type
+    description: RDF types of the indentation; an OBI assay that is a CHAMEO nanoindentation.
+    type: array
+    items:
+      type: string
+    readOnly: true
+    const: ["obo:OBI_0000070", "chameo:Nanoindentation"]
+    default: ["obo:OBI_0000070", "chameo:Nanoindentation"]
+    options:
+      enum_titles:
+        - obi:Assay
+        - chameo:Nanoindentation
+
+  id:
+    title: ID
+    description: Identifier for this indentation instance; managed by the consumer.
+    type: string
+    readOnly: true
+    default: nanoindentation
+
+  label:
+    title: Test Name
+    description: "Human-readable name, e.g. Specimen 1, Indent #001."
+    type: string
+
+  description:
+    title: Description
+    description: Optional free-text description.
+    type: string
+    format: textarea
+
+  date:
+    title: Date and Time
+    description: Date and time of this indentation (ISO 8601).
+    type: string
+    format: date-time
+
+  indent_index:
+    title: Indent Index
+    description: Sequential number of this indentation within the session (1-based).
+    type: integer
+    minimum: 1
+
+  analysis_warnings:
+    title: Analysis Warnings
+    description: Warnings reported by the instrument software (e.g. 'hc out of calibrated range').
+    type: string
+    format: textarea
+
+  realizes:
+    title: Evaluant Role(s)
+    description: >-
+      The evaluant role (OBI_0000067) that this assay realizes.
+      Structural RDF plumbing: managed automatically by the transform.
+    type: array
+    readOnly: true
+    minItems: 1
+    default:
+      - type: ["obo:OBI_0000067"]
+        id: "evaluant-role-1"
+        realized_in: "nanoindentation"
+    items:
+      type: object
+      title: Evaluant Role
+      description: The role of the specimen as the entity evaluated by the indentation.
+      required:
+        - type
+        - id
+        - realized_in
+      properties:
+        type:
+          title: Type
+          description: RDF type of the role node.
+          type: array
+          items:
+            type: string
+          readOnly: true
+          const: ["obo:OBI_0000067"]
+          default: ["obo:OBI_0000067"]
+        id:
+          title: Role ID
+          description: Identifier of the role node; derived from the indentation ID.
+          type: string
+          readOnly: true
+          default: evaluant-role-1
+        realized_in:
+          title: Realized In
+          description: The indentation that realizes this role.
+          type: string
+          readOnly: true
+          default: nanoindentation
+
+  has_specified_input:
+    title: Specimen
+    description: >-
+      The specimen the indent was performed on.
+      Select the corresponding entry from the knowledge graph.
+    x-ktype: [specimen]
+    type: array
+    minItems: 1
+    items:
+      type: string
+      format: uri
+    uniqueItems: true
+    default: []
+
+  measured_properties:
+    title: Indentation Results
+    description: Scalar results computed for this indent, one measurement datum per quantity.
+    type: array
+    items:
+      type: object
+      title: Result
+      description: One measurement datum with its quality and scalar value specification.
+      required:
+        - type
+        - id
+        - label
+        - is_quality_measurement_of
+        - has_value_spec
+      properties:
+        type:
+          title: Type
+          description: RDF type of the measurement datum node.
+          type: array
+          items:
+            type: string
+          readOnly: true
+          const: ["obo:IAO_0000109"]
+          default: ["obo:IAO_0000109"]
+          options:
+            enum_titles:
+              - iao:MeasurementDatum
+        id:
+          title: Datum ID
+          description: Identifier of the measurement datum node.
+          type: string
+          readOnly: true
+          default: result-1-smd
+        label:
+          title: Result Name
+          description: Name of the result, e.g. Hardness HIT.
+          type: string
+          x-vocabulary: "https://vocabulary.materials-data.space/api/vocabulary/namespaces/characterization-result/use-cases/all/terms"
+        is_quality_measurement_of:
+          title: Measured Quality
+          description: >-
+            Quality individual typed with the measured property class.
+            Populated automatically by the transform; do not edit manually.
+          type: object
+          properties:
+            id:
+              title: Quality ID
+              description: Identifier of the quality node.
+              type: string
+              readOnly: true
+              options:
+                hidden: true
+            quality_type:
+              title: Quality Class
+              description: DSMS nanoindentation class IRI of the measured quality.
+              type: string
+              options:
+                hidden: true
+              x-vocabulary: "https://vocabulary.materials-data.space/api/vocabulary/namespaces/characterization-result/use-cases/all/terms"
+            quality_of:
+              title: Specimen IRI
+              description: Specimen the quality belongs to.
+              type: string
+              options:
+                hidden: true
+        has_value_spec:
+          title: Value Specification
+          description: Numeric value and unit of the result.
+          type: object
+          required:
+            - type
+            - id
+            - result_value
+            - result_unit
+          properties:
+            type:
+              title: Type
+              description: RDF type of the value specification node.
+              type: array
+              items:
+                type: string
+              readOnly: true
+              const: ["obo:OBI_0001931"]
+              default: ["obo:OBI_0001931"]
+              options:
+                enum_titles:
+                  - obi:ScalarValueSpecification
+            id:
+              title: Value Spec ID
+              description: Identifier of the value specification node.
+              type: string
+              readOnly: true
+              default: result-1-svs
+            result_value:
+              title: Value
+              description: Numeric value of the result.
+              type: number
+            result_unit:
+              title: Unit
+              description: QUDT unit IRI of the value.
+              type: string
+              x-vocabulary: "https://vocabulary.materials-data.space/api/vocabulary/namespaces/measurement-unit/use-cases/base/terms"
+            specifies_value_of:
+              title: Quality ID
+              description: The quality this value specifies; same node as Measured Quality.
+              type: string
+              readOnly: true
+              options:
+                hidden: true
+
+  has_dataset:
+    title: Load-Displacement Data
+    description: >-
+      The dataset holding the load-displacement data of this indent, with its
+      column descriptions. Conforms to dataset/timeseries/CSVW.
+    $ref: "../../../../dataset/timeseries/CSVW/specs/schema.oold.yaml"

@@ -91,6 +91,13 @@ source .venv/bin/activate
 Commit the resulting `*.ipynb` changes together with any schema changes so
 that the rendered output on GitHub stays in sync.
 
+**No paths from your machine.** Stored outputs are public. They must not
+show your user name or folder layout: no absolute local paths (home
+directories, temporary and system folders, Windows drive paths, also when a
+cell prints a file path) and no `file://` IRIs. The latter appear when RDF is parsed without a base IRI,
+so pass one (e.g. `schema.to_graph(data, base="https://example.org/")`).
+The `no-local-paths` pre-commit hook, also run in CI, rejects such outputs.
+
 > **Tip.** To test or refresh a single notebook, pass its path directly:
 >
 > ```bash

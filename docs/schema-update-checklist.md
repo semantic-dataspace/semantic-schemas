@@ -20,6 +20,10 @@ Determine the semantic-versioning impact before touching any file:
 | New optional field | **minor** (0.x.0) | Added optional `notes` field |
 | Field renamed, removed, or graph structure changed | **major** (x.0.0) | `material_iri` → `material`, inline array replaced by kitem |
 
+Below 1.0.0 (`x-maturity: draft`) a breaking change may bump the **minor**
+version instead (0.x.0), as in SemVer 0.x; mark it **Breaking** in the
+CHANGELOG.
+
 The bump determines the new version string used in all subsequent steps.
 
 ---
@@ -85,6 +89,10 @@ python -c "import json; json.load(open('schemas/<path>/specs/schema.simplified.j
 - [ ] Rename input field references to match new simplified field names.
 - [ ] Update `$schemaUri` to the same URL set in `x-schema-uri` (step 1).
 - [ ] Remove logic for deleted fields; add passthrough or mapping logic for new fields.
+- [ ] Tabular data: the schema extends `dataset/timeseries/CSVW` and its
+      transform writes the columns with the same `$column` function. No
+      `timeseries_pattern` key is needed (see
+      [Tabular data](3_schema-format.md#tabular-data-time-series-curves)).
 
 **Verify (transform produces valid output):**
 

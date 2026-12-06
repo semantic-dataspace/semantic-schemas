@@ -14,6 +14,7 @@ All schemas currently available in this repository.
 | Characterization Generic | PMDCo | Generic base for characterization records (measurements, tests, analyses); extend this to add domain-specific result fields | [schemas/characterization/generic/PMDCo/](schemas/characterization/generic/PMDCo/) |
 | Tensile Test | TTO | Uniaxial tensile test with measured properties (yield strength, tensile strength, elongation, …); standalone schema typed to TTO numeric class IRIs | [schemas/characterization/tensile-test/TTO/](schemas/characterization/tensile-test/TTO/) |
 | Tensile Test | PMDCo | Uniaxial tensile test using the PMDCo measurement pattern; result properties identified by free-text label rather than a fixed vocabulary | [schemas/characterization/tensile-test/PMDCo/](schemas/characterization/tensile-test/PMDCo/) |
+| Nanoindentation | PMDCo | One indent: the indentation (PMDCo measurement pattern) on a specimen, its per-indent results (ISO 14577 names) and its load-displacement data as an included Timeseries Dataset | [schemas/characterization/nanoindentation/PMDCo/](schemas/characterization/nanoindentation/PMDCo/) |
 | Simulation Generic | PMDCo | Generic base for computational simulation steps (FEM, data-fitting, ML inference); extend this to add domain-specific result fields | [schemas/simulation/generic/PMDCo/](schemas/simulation/generic/PMDCo/) |
 | Constitutive Model Calibration | PMDCo | Fitting a flow-curve model (Hockett-Sherby, Swift, Voce, Hollomon, Johnson-Cook) to experimental stress-strain data; extends Simulation Generic | [schemas/simulation/model-calibration/PMDCo/](schemas/simulation/model-calibration/PMDCo/) |
 | FEA Simulation (CalculiX) | PMDCo | Finite element analysis simulation activity using CalculiX: purpose, project, operator, material system, element type, solver version, CLI invocation, and I/O dataset links | [schemas/simulation/FEA/CalculiX/PMDCo/](schemas/simulation/FEA/CalculiX/PMDCo/) |
@@ -22,6 +23,7 @@ All schemas currently available in this repository.
 | Data Analysis Generic | PMDCo/OBI | A data analysis step (OBI DataTransformation): input datasets, output datasets, and the analyst responsible | [schemas/data-analysis/generic/PMDCo/](schemas/data-analysis/generic/PMDCo/) |
 | Mechanical Material Card | PMDCo | Structured dataset collecting elastic constants, discrete mechanical properties, and a fitted constitutive model for FEM use | [schemas/material-card/mechanical/PMDCo/](schemas/material-card/mechanical/PMDCo/) |
 | Dataset | DCAT | Metadata for a single dataset: name, description, keywords, format, dates, license, and optional links to sub-datasets or documents | [schemas/dataset/generic/DCAT/](schemas/dataset/generic/DCAT/) |
+| Timeseries Dataset | CSVW | A tabular measurement file (time series, curve, line scan) with a CSVW table schema describing each column by measured quantity (QUDT quantity kind, optional ontology class) and QUDT unit; extends Dataset; measurement schemas include it for their data | [schemas/dataset/timeseries/CSVW/](schemas/dataset/timeseries/CSVW/) |
 | Dataset Catalog | DCAT | A named collection of datasets (dcat:Catalog) grouping members by campaign or provenance context; extends Dataset | [schemas/dataset/catalog/DCAT/](schemas/dataset/catalog/DCAT/) |
 | Workflow | OBI | Multi-step workflow spanning manufacturing, characterization, and simulation; each step references its domain-specific schema instance by IRI | [schemas/workflow/OBI/](schemas/workflow/OBI/) |
 
@@ -36,10 +38,10 @@ All schemas currently available in this repository.
 | `expertise` | 2 | Competency profiles for materials science experts (VIVO active, schema.org deprecated) |
 | `measurement-device` | 1 | Physical measurement instruments and their calibration status |
 | `manufacturing` | 1 | Generic manufacturing step base (`generic/`) |
-| `characterization` | 3 | Generic base (`generic/`) and specialised variants (e.g. `tensile-test/`) |
+| `characterization` | 4 | Generic base (`generic/`) and specialised variants (e.g. `tensile-test/`, `nanoindentation/`) |
 | `simulation` | 5 | Generic base (`generic/`), model calibration (`model-calibration/`), FEA/CalculiX, MD/LAMMPS, CALPHAD/ThermoCalc |
 | `data-analysis` | 1 | Generic data analysis step base (`generic/`) for OBI DataTransformation workflows |
-| `dataset` | 2 | Dataset metadata (`generic/`) and catalog grouping (`catalog/`) following DCAT 3 |
+| `dataset` | 3 | Dataset metadata (`generic/`), catalog grouping (`catalog/`) following DCAT 3, and annotated tabular data (`timeseries/`) |
 | `material-card` | 1 | Structured datasets for FEM material input |
 | `workflow` | 1 | Multi-step workflow records |
 
@@ -69,7 +71,16 @@ dataset/
     DCAT/
   catalog/          ← dcat:Catalog grouping, extends dataset/generic/DCAT
     DCAT/
+  timeseries/       ← annotated tabular data, extends dataset/generic/DCAT
+    CSVW/           ← column model shared by all time-series use cases
 ```
+
+A measurement whose data is a table (e.g. `characterization/nanoindentation/`)
+includes a `dataset/timeseries/CSVW` dataset as a specified output; a dataset
+schema that needs fixed metadata of its own extends it. Neither redefines the
+column model. New data *sources* (instruments, partners, export
+templates) need no new schema: they get a mapping profile in
+[semantic-transformers](https://github.com/semantic-dataspace/semantic-transformers).
 
 For larger-scale data collection, two further schema families are planned but not
 yet implemented:

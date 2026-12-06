@@ -1,0 +1,120 @@
+# SHACL shape for the Timeseries Dataset pattern (DCAT + CSVW + QUDT).
+#
+# Load alongside dataset/generic/DCAT/specs/shape.ttl
+# (validates the dcat:Dataset metadata: label, description, dates, ...).
+#
+# Validates:
+#   csvw:Table node (the timeseries dataset)
+#   - typed obo:IAO_0000100 (data set)
+#   - exactly one dcterms:conformsTo (schema IRI stamped by the transform)
+#   - at most one csvw:tableSchema, an IRI typed csvw:Schema
+#   - at most one dcterms:source (string)
+#   csvw:Schema node
+#   - csvw:column values must be IRIs typed csvw:Column
+#   csvw:Column nodes
+#   - exactly one csvw:name (string)
+#   - at most one qudt:hasUnit, which must be a QUDT unit IRI
+#   - at most one qudt:hasQuantityKind, which must be a QUDT quantity kind IRI
+#   - at most one obo:IAO_0000136 (is about), an IRI node that has an rdf:type
+#   - a QUDT quantity kind must not be used as rdf:type of the measured quality
+
+@prefix csvw:    <http://www.w3.org/ns/csvw#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix shape:   <https://w3id.org/pmd/co/shapes/dataset/timeseries/CSVW/> .
+@base            <https://w3id.org/pmd/co/shapes/dataset/timeseries/CSVW/> .
+
+shape:table
+    a sh:NodeShape ;
+    sh:targetClass csvw:Table ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:hasValue obo:IAO_0000100 ;
+        sh:message "A timeseries dataset must also be typed obo:IAO_0000100 (data set)." ;
+    ] ;
+    sh:property [
+        sh:path dcterms:conformsTo ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A timeseries dataset must declare dcterms:conformsTo pointing to the versioned schema IRI." ;
+    ] ;
+    sh:property [
+        sh:path csvw:tableSchema ;
+        sh:nodeKind sh:IRI ;
+        sh:class csvw:Schema ;
+        sh:maxCount 1 ;
+        sh:message "A table has at most one csvw:tableSchema, an IRI node typed csvw:Schema." ;
+    ] ;
+    sh:property [
+        sh:path dcterms:source ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "Source file must be a single plain string." ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:schema
+    a sh:NodeShape ;
+    sh:targetClass csvw:Schema ;
+    sh:property [
+        sh:path csvw:column ;
+        sh:nodeKind sh:IRI ;
+        sh:class csvw:Column ;
+        sh:message "Each csvw:column value must be an IRI node typed csvw:Column." ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:column
+    a sh:NodeShape ;
+    sh:targetClass csvw:Column ;
+    sh:property [
+        sh:path csvw:name ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A column must have exactly one csvw:name (the column header)." ;
+    ] ;
+    sh:property [
+        sh:path qudt:hasUnit ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:pattern "^http://qudt\\.org/vocab/unit/" ;
+        sh:message "Column unit (qudt:hasUnit) must be a single QUDT unit IRI (http://qudt.org/vocab/unit/...)." ;
+    ] ;
+    sh:property [
+        sh:path qudt:hasQuantityKind ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:pattern "^http://qudt\\.org/vocab/quantitykind/" ;
+        sh:message "Column quantity kind must be a single QUDT quantity kind IRI (http://qudt.org/vocab/quantitykind/...)." ;
+    ] ;
+    sh:property [
+        sh:path obo:IAO_0000136 ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node shape:measuredQuality ;
+        sh:message "A column is about at most one measured quality, an IRI node typed with an ontology class." ;
+    ] ;
+    sh:closed false ;
+    sh:ignoredProperties ( rdf:type ) .
+
+shape:measuredQuality
+    a sh:NodeShape ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:message "The measured quality must be typed with an ontology class." ;
+    ] ;
+    sh:property [
+        sh:path rdf:type ;
+        sh:not [ sh:pattern "^https?://qudt\\.org/vocab/quantitykind/" ] ;
+        sh:message "A QUDT quantity kind is an individual, not a class: use qudt:hasQuantityKind on the column instead of rdf:type." ;
+    ] .

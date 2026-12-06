@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema.simplified.json",
+  "title": "Nanoindentation: PMDCo (Simplified Input)",
+  "description": "User-friendly form for one nanoindentation (one indent). Enter the indent metadata, the specimen, the scalar results as a results array and the column descriptions of the load-displacement data. The transform converts this to full OO-LD: the indentation (assay), its measurement data with scalar value specifications, and the load-displacement dataset (dataset/timeseries/CSVW).",
+  "type": "object",
+  "required": [
+    "test_name",
+    "specimen_iri"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "test_name": {
+      "title": "Test Name",
+      "description": "Human-readable name for this indentation.",
+      "type": "string",
+      "minLength": 1,
+      "examples": [
+        "Specimen 1, Indent #001"
+      ]
+    },
+    "test_id": {
+      "title": "Test ID",
+      "description": "Optional IRI slug for the RDF node. Auto-derived from test_name if omitted.",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "description": "Free-text description of the indentation.",
+      "type": "string"
+    },
+    "specimen_iri": {
+      "title": "Specimen IRI",
+      "description": "IRI of the specimen this indent was performed on. It becomes the specified input of the indentation, and each result quality gets a quality_of (RO_0000080) link to it, so results can be queried by property class across specimens.",
+      "type": "string",
+      "format": "uri",
+      "x-kitem": {
+        "ktypeIds": [
+          "specimen"
+        ]
+      },
+      "examples": [
+        "https://example.org/knowledge/specimen/specimen-1"
+      ]
+    },
+    "test_date": {
+      "title": "Date and Time",
+      "description": "Date and time of this indentation (ISO 8601).",
+      "type": "string",
+      "format": "date-time",
+      "examples": [
+        "2026-07-16T14:42:54"
+      ]
+    },
+    "indent_index": {
+      "title": "Indent Index",
+      "description": "Sequential number of this indentation within the session (1-based).",
+      "type": "integer",
+      "minimum": 1,
+      "examples": [
+        1,
+        2,
+        27
+      ]
+    },
+    "x_position": {
+      "title": "X Position (mm)",
+      "description": "Stage X coordinate at time of indent.",
+      "type": "number",
+      "examples": [
+        3.21,
+        0.0
+      ]
+    },
+    "y_position": {
+      "title": "Y Position (mm)",
+      "description": "Stage Y coordinate at time of indent.",
+      "type": "number",
+      "examples": [
+        1.05,
+        0.0
+      ]
+    },
+    "analysis_warnings": {
+      "title": "Analysis Warnings",
+      "description": "Warnings reported by instrument software for this indent.",
+      "type": "string",
+      "examples": [
+        "hc out of calibrated range [42 nm, 593 nm]"
+      ]
+    },
+    "results": {
+      "title": "Indentation Results",
+      "description": "Scalar results from the load-displacement curve analysis. Add one entry per quantity.",
+      "type": "array",
+      "items": {
+        "title": "Result Entry",
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Property Name",
+            "description": "Name of the measured or derived quantity.",
+            "type": "string",
+            "examples": [
+              "Hardness HIT",
+              "Indentation Modulus EIT",
+              "Plane Strain Modulus E*",
+              "Reduced Modulus Er",
+              "Vickers Equivalent HVIT",
+              "Maximum Force Fmax",
+              "Maximum Depth hmax",
+              "Contact Depth hc",
+              "Residual Depth hr",
+              "Plastic Depth hp",
+              "Contact Stiffness S",
+              "Projected Contact Area Ap",
+              "Elastic Work Welast",
+              "Plastic Work Wplast",
+              "Total Work Wtotal",
+              "Elastic Work Ratio nIT",
+              "Reverse Indentation Ratio RIT",
+              "Loading Exponent m",
+              "Geometry Factor Epsilon",
+              "Fit Quality R2"
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "description": "Numeric value of the result.",
+            "type": "number",
+            "examples": [
+              1.9556,
+              91.983,
+              1.0,
+              46.35
+            ]
+          },
+          "unit": {
+            "title": "Unit",
+            "description": "Unit of the value: a short code or a full QUDT unit IRI (http://qudt.org/vocab/unit/...).",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "GPa",
+                  "MPa",
+                  "mN",
+                  "um",
+                  "nm",
+                  "um2",
+                  "nm2",
+                  "mN/um",
+                  "%",
+                  "-",
+                  "uJ",
+                  "nJ",
+                  "1/s",
+                  "s",
+                  "Hz"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^http://qudt\\.org/vocab/unit/"
+              }
+            ],
+            "default": "GPa"
+          },
+          "type_iri": {
+            "title": "Quality Class IRI",
+            "description": "Optional class IRI of the measured quality. Defaults to the DSMS nanoindentation vocabulary class whose label equals name.",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "default": []
+    },
+    "format": {
+      "title": "File Format",
+      "description": "Instrument file format of the load-displacement data.",
+      "type": "string",
+      "default": "Anton Paar NHT TXT",
+      "examples": [
+        "Anton Paar NHT TXT",
+        "Bruker Hysitron CSV",
+        "Keysight NanoSuite XLS"
+      ]
+    },
+    "source_file": {
+      "title": "Source File",
+      "description": "Name of the instrument file the load-displacement data was read from.",
+      "type": "string",
+      "examples": [
+        "Indent #001.TXT"
+      ]
+    },
+    "columns": {
+      "title": "Timeseries Column Specifications",
+      "description": "Column descriptions of the load-displacement data, following the dataset/timeseries/CSVW column model.",
+      "type": "array",
+      "items": {
+        "title": "Column Spec",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Column Name",
+            "description": "Column header exactly as it appears in the data.",
+            "type": "string"
+          },
+          "property_iri": {
+            "title": "Measured Quantity Class IRI",
+            "description": "EMMO nanoindentation class of the measured quantity; the column is linked to a node of this class via obo:IAO_0000136 (is about).",
+            "type": "string"
+          },
+          "quantity_kind": {
+            "title": "Quantity Kind IRI",
+            "description": "QUDT quantity kind, e.g. http://qudt.org/vocab/quantitykind/Force.",
+            "type": "string"
+          },
+          "unit_iri": {
+            "title": "Unit IRI",
+            "description": "QUDT unit IRI.",
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    }
+  },
+  "examples": [
+    {
+      "test_name": "Specimen 1, Indent #001",
+      "specimen_iri": "https://example.org/knowledge/specimen/specimen-1",
+      "test_date": "2026-07-16T14:42:54+02:00",
+      "indent_index": 1,
+      "x_position": 3.21,
+      "y_position": 1.05,
+      "analysis_warnings": "hc out of calibrated range [42 nm, 593 nm]",
+      "results": [
+        {
+          "name": "Hardness HIT",
+          "value": 1.9556,
+          "unit": "GPa"
+        },
+        {
+          "name": "Indentation Modulus EIT",
+          "value": 91.983,
+          "unit": "GPa"
+        },
+        {
+          "name": "Maximum Depth hmax",
+          "value": 1.0,
+          "unit": "um"
+        },
+        {
+          "name": "Maximum Force Fmax",
+          "value": 46.35,
+          "unit": "mN"
+        },
+        {
+          "name": "Contact Stiffness S",
+          "value": 0.215,
+          "unit": "mN/um"
+        },
+        {
+          "name": "Elastic Work Ratio nIT",
+          "value": 12.23,
+          "unit": "%"
+        },
+        {
+          "name": "Fit Quality R2",
+          "value": 0.9998,
+          "unit": "-"
+        }
+      ],
+      "format": "Anton Paar NHT TXT",
+      "columns": [
+        {
+          "name": "Fn (mN)",
+          "property_iri": "https://w3id.org/emmo/domain/nanoindentation#EMMO_9a42c0cf-f0b5-52cd-b56d-5aa83d63688b",
+          "quantity_kind": "http://qudt.org/vocab/quantitykind/Force",
+          "unit_iri": "http://qudt.org/vocab/unit/MilliN"
+        },
+        {
+          "name": "Pd (um)",
+          "property_iri": "https://w3id.org/emmo/domain/nanoindentation#EMMO_ef4c77a5-c561-5edc-8bac-456c20e02ed1",
+          "quantity_kind": "http://qudt.org/vocab/quantitykind/Length",
+          "unit_iri": "http://qudt.org/vocab/unit/MicroM"
+        }
+      ]
+    }
+  ]
+}

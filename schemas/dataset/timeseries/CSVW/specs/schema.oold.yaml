@@ -1,0 +1,215 @@
+# OO-LD Schema for Timeseries Dataset (DCAT + CSVW)
+# Primary ontology: W3C CSV on the Web (CSVW) metadata vocabulary
+# Also uses:        DCAT 3 (via the base schema), QUDT, IAO (as used by PMDCo)
+#
+# Digital twin of one tabular measurement file (time series, curve, line scan,
+# model output, ...).  Extends dataset/generic/DCAT with a CSVW table schema that
+# describes each column.  Only the descriptions go into the knowledge graph;
+# the numeric values stay in the attached file or dataframe.
+#
+# Graph pattern (additions to the DCAT base):
+#
+#   dcat:Dataset, csvw:Table, obo:IAO_0000100 (data set)
+#     dcterms:source ─────────────────────── original file name  (optional)
+#     csvw:tableSchema ──────────────────────► csvw:Schema
+#       csvw:column ─────────────────────────► csvw:Column  [× 0..N]
+#         csvw:name ──────────────────────── column header as in the data
+#         qudt:hasQuantityKind ──────────────► QUDT quantity kind  (optional)
+#         qudt:hasUnit ──────────────────────► QUDT unit  (optional)
+#         obo:IAO_0000136 (is about) ────────► node typed with an ontology class
+#                                               of the measured quality  (optional)
+#
+# Sources of the pattern:
+#   - Table → tableSchema → Schema → column → Column is the W3C CSVW metadata
+#     vocabulary (https://www.w3.org/TR/tabular-metadata/), as also used for
+#     the raw data in the TTO reference dataset (tensile-test-ontology,
+#     tensile_test_data/S355_data_tto_pmdco3.ttl).
+#   - qudt:hasUnit and qudt:hasQuantityKind are QUDT properties.  PMDCo declares
+#     qudt:hasUnit rdfs:subPropertyOf obo:IAO_0000039 (has measurement unit
+#     label), so with PMDCo loaded the unit is also found via IAO_0000039.
+#   - A column is data *about* a quality (e.g. TTO crosshead separation, a
+#     length).  Following the PMDCo/IAO convention it points to an instance of
+#     that quality class via obo:IAO_0000136 (is about); it is never typed with
+#     the quality class itself.
+#   - QUDT quantity kinds are individuals, not classes: always via
+#     qudt:hasQuantityKind, never via rdf:type.
+#
+# Measurement schemas include a dataset of this schema as a specified output
+# (e.g. characterization/nanoindentation/PMDCo); use-case dataset schemas
+# extend it via allOf. Neither redefines the column model.
+
+allOf:
+  - $ref: "../../../generic/DCAT/specs/schema.oold.yaml"
+
+# This schema's transform writes the column descriptions itself.  The
+# semantic-transformers Transformer detects the csvw:Column nodes and then
+# adds no descriptors of its own; no setting is needed here or in schemas
+# that extend this one (see docs/3_schema-format.md, "Tabular data").
+
+"@context":
+  obo:  "http://purl.obolibrary.org/obo/"
+  csvw: "http://www.w3.org/ns/csvw#"
+  qudt: "http://qudt.org/schema/qudt/"
+  conforms_to:
+    "@id": "http://purl.org/dc/terms/conformsTo"
+    "@type": "@id"
+  source:
+    "@id": "http://purl.org/dc/terms/source"
+  # csvw:tableSchema: links the table to its schema (the column list)
+  table_schema:
+    "@id": "http://www.w3.org/ns/csvw#tableSchema"
+    "@type": "@id"
+  # csvw:column: links the schema to each column description
+  column:
+    "@id": "http://www.w3.org/ns/csvw#column"
+    "@type": "@id"
+    "@container": "@set"
+  # csvw:name: column header string exactly as it appears in the data
+  col_name:
+    "@id": "http://www.w3.org/ns/csvw#name"
+  quantity_kind:
+    "@id": "http://qudt.org/schema/qudt/hasQuantityKind"
+    "@type": "@id"
+  # qudt:hasUnit; PMDCo declares it a sub-property of obo:IAO_0000039
+  unit:
+    "@id": "http://qudt.org/schema/qudt/hasUnit"
+    "@type": "@id"
+  # obo:IAO_0000136 (is about): the column is data about a quality
+  is_about:
+    "@id": "http://purl.obolibrary.org/obo/IAO_0000136"
+    "@type": "@id"
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$comment: Timeseries dataset with a CSVW table schema describing each column (DCAT + CSVW + QUDT).
+x-schema-version: '0.2.0'
+x-schema-uri: 'https://raw.githubusercontent.com/semantic-dataspace/semantic-schemas/dataset-timeseries-CSVW-v0.2.0/schemas/dataset/timeseries/CSVW/specs/schema.oold.generated.json'
+x-maturity: 'draft'
+title: Timeseries Dataset (CSVW)
+description: >-
+  A tabular measurement file (time series, curve, line scan) whose columns are
+  described by name, measured quantity and unit. Base schema for use-case
+  dataset schemas.
+type: object
+
+required:
+  - type
+  - id
+  - label
+
+properties:
+
+  type:
+    title: Type
+    description: RDF types of this instance; a DCAT dataset that is a CSVW table and an IAO data set.
+    type: array
+    items:
+      type: string
+    readOnly: true
+    const: ["dcat:Dataset", "csvw:Table", "obo:IAO_0000100"]
+    default: ["dcat:Dataset", "csvw:Table", "obo:IAO_0000100"]
+    options:
+      enum_titles:
+        - dcat:Dataset
+        - csvw:Table
+        - obo:IAO_0000100
+
+  id:
+    title: ID
+    description: Identifier for this dataset instance; managed by the consumer.
+    type: string
+    readOnly: true
+    default: timeseries-dataset
+
+  label:
+    title: Dataset Name
+    description: Human-readable name for this timeseries dataset.
+    type: string
+
+  source:
+    title: Source File
+    description: >-
+      Name of the original instrument or export file this dataset was read from
+      (e.g. tensile_test_001.TXT).
+    type: string
+
+  table_schema:
+    title: Table Schema
+    description: >-
+      CSVW schema of the table: the list of described columns.
+    type: object
+    properties:
+      id:
+        title: Schema ID
+        description: Identifier of the table schema node; derived from the dataset ID.
+        type: string
+        readOnly: true
+      type:
+        title: Type
+        description: RDF type of the table schema node.
+        type: array
+        items:
+          type: string
+        readOnly: true
+        const: ["csvw:Schema"]
+        default: ["csvw:Schema"]
+      column:
+        title: Columns
+        description: >-
+          Description of each column in the data: its name, what it measures
+          (QUDT quantity kind and/or the ontology class of the quality it is
+          about) and its unit.
+        type: array
+        default: []
+        items:
+          type: object
+          required:
+            - col_name
+          properties:
+            id:
+              title: Column ID
+              description: Identifier of the column node; derived from the dataset ID and column name.
+              type: string
+              readOnly: true
+            type:
+              title: Type
+              description: RDF type of the column node.
+              type: array
+              items:
+                type: string
+              readOnly: true
+              const: ["csvw:Column"]
+              default: ["csvw:Column"]
+            col_name:
+              title: Column Name
+              description: Column header exactly as it appears in the data.
+              type: string
+            quantity_kind:
+              title: Quantity Kind
+              description: >-
+                QUDT quantity kind IRI (e.g. http://qudt.org/vocab/quantitykind/Force).
+              type: string
+              format: uri
+            unit:
+              title: Unit
+              description: QUDT unit IRI (e.g. http://qudt.org/vocab/unit/N).
+              type: string
+              format: uri
+            is_about:
+              title: Measured Quality
+              description: >-
+                The quality the column values are about, typed with an ontology
+                class (e.g. https://w3id.org/pmd/tto/TTO_0000013, crosshead
+                separation).
+              type: object
+              properties:
+                id:
+                  title: Quality ID
+                  description: Identifier of the quality node; derived from the column ID.
+                  type: string
+                  readOnly: true
+                type:
+                  title: Quality Class
+                  description: Ontology class of the quality (TTO, PMDCo, EMMO, ...).
+                  type: array
+                  items:
+                    type: string

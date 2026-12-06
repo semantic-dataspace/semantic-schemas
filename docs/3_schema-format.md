@@ -105,6 +105,59 @@ for this schema.
 
 ---
 
+## Tabular data (time series, curves)
+
+For a measurement file with columns (a load-displacement curve, a DSC
+thermogram, a sensor log, ...), only the **column descriptions** go into the
+knowledge graph: column name, unit, and what the column measures. The
+numbers stay in the attached file or dataframe.
+
+**For a new schema, use
+[`dataset/timeseries/CSVW`](../schemas/dataset/timeseries/CSVW/README.md).**
+It defines the column model (W3C CSVW table schema, QUDT units and quantity
+kinds, `obo:IAO_0000136` to the measured quality) and its transform writes
+the columns. A measurement schema includes a dataset of that schema as a
+specified output (composition, `$ref` in a property), as
+[`characterization/nanoindentation/PMDCo`](../schemas/characterization/nanoindentation/PMDCo/README.md)
+does; a schema whose record is the data file itself extends it via `allOf`.
+Either way, copy its `$column` function and `table_schema` block into your
+transform. Do not define a different column model.
+
+### Who writes the column descriptions
+
+Exactly one of two places writes them. Nothing has to be configured: the
+`semantic-transformers` `Transformer` decides on every run.
+
+| The schema's transform... | Written by | Example schemas |
+|---|---|---|
+| writes `csvw:Column` nodes | the transform | `dataset/timeseries/CSVW`, every schema extending it, and measurement schemas that include it (e.g. `characterization/nanoindentation/PMDCo`) |
+| writes no `csvw:Column` nodes | the `Transformer`, after the transform, from the parser's column annotations | `characterization/tensile-test/*` |
+
+If the transform output already contains `csvw:Column` nodes, the
+`Transformer` adds nothing. Columns are therefore never described twice. See
+"Who writes the column descriptions" in the semantic-transformers
+`docs/2_adding-a-parser.md` for the parser side.
+
+### The `timeseries_pattern` key (existing characterization schemas only)
+
+Characterization schemas whose transform writes no columns can set the RDF
+pattern the `Transformer` uses for them:
+
+```yaml
+timeseries_pattern:
+  container_type:        "http://www.w3.org/ns/csvw#Table"
+  column_predicate:      "http://www.w3.org/ns/csvw#column"
+  column_type:           "http://www.w3.org/ns/csvw#Column"
+  column_name_predicate: "http://www.w3.org/ns/csvw#name"
+  unit_predicate:        "http://purl.obolibrary.org/obo/IAO_0000039"
+  container_label:       "Raw time series"
+```
+
+These values are also the default when the key is absent. New schemas do
+not need this key; they extend `dataset/timeseries/CSVW` instead.
+
+---
+
 ## Naming conventions
 
 | Element | Convention | Example |
@@ -153,6 +206,23 @@ schemas/
 
 Composite schemas (those that reference other schemas via `$ref`) follow the
 same rule: their position in the tree signals their role, not a special name.
+
+### Controlled vocabularies
+
+`schemas/vocabulary/` holds Turtle files with classes that no upstream
+ontology defines yet, for example the per-indent result classes of
+nanoindentation (`dsms-nanoindentation.ttl`, namespace
+`https://w3id.org/dsms/nanoindentation/`). A schema's transform maps its
+result names to these classes. Rules:
+
+- Every class has an `rdfs:label` and a `skos:definition`; names follow the
+  relevant standard (e.g. ISO 14577 for indentation).
+- Labels match the names used by the schema transforms and parsers exactly,
+  and the vocabulary service used by `x-vocabulary` fields.
+- A file contains only classes used by schemas on `main`; classes for a
+  planned schema come with that schema.
+- Propose stable classes upstream (PMDCo, EMMO, ...) and then map or
+  deprecate the local class.
 
 ---
 
@@ -209,6 +279,10 @@ Each schema is versioned independently using [Semantic Versioning](https://semve
 - **MAJOR**: breaking changes: renamed or removed fields, incompatible graph structure.
 - **MINOR**: backwards-compatible additions: new optional fields, new conditions.
 - **PATCH**: corrections that do not affect the graph: typos, description fixes, example updates.
+
+While a schema is below 1.0.0 (`x-maturity: draft`), a breaking change may
+bump the **minor** version instead (e.g. 0.1.0 → 0.2.0), as in SemVer 0.x.
+List it as **Breaking** in the CHANGELOG.
 
 The version is declared in `x-schema-version` inside `schema.oold.yaml` and recorded in the
 schema's `CHANGELOG.md`. The repository also carries a global version (`pyproject.toml`, repo tag)
@@ -275,29 +349,37 @@ The `manifest.json` also carries a `version` field per entry as a convenience fo
 
 Instrument parsers in `semantic-transformers` each keep their own
 `CHANGELOG.md` inside the parser folder (e.g.
-`parsers/characterization/tensile_test/zwick/CHANGELOG.md`), recording which
-schema version each parser release was tested against.
+`parsers/characterization/tensile_test/testxpert_iii/CHANGELOG.md`), recording
+which schema version each parser release was tested against.
 
 Machine-specific file parsers (programs that read instrument output files
 and convert them to the schema's simplified JSON) are **not** stored here.
 They live in the companion repository **`semantic-transformers`**, in a
-`parsers/` tree that mirrors this repository's `schemas/` tree exactly:
+`parsers/` tree that mirrors this repository's `schemas/` tree without the
+ontology folder, with underscores instead of hyphens. A file that is a
+table needs no parser at all: a mapping profile describes its layout and
+columns. A parser reads its table with such a profile, too.
 
 ```text
-semantic-transformers/
+semantic-transformers/src/semantic_transformers/
   parsers/
     characterization/
-      tensile-test/
-        zwick/          ← one folder per instrument model
-          zwick_parser.py
-          column_mapping.json
-          README.md
+      nanoindentation/
+        anton_paar_nht/      ← one folder per instrument model
+          parser.py          ← header block and results → simplified JSON
+          README.md          ← file format, schema compatibility, known limitations
+          CHANGELOG.md       ← which parser release was tested with which schema version
+  profiles/
+    nanoindentation/
+      anton_paar_nht_en.yaml ← mapping profile: table layout and column descriptions
 ```
 
 Each parser implements the `Parser` protocol from `semantic-transformers`
 and can be plugged into a `Transformer` without changing the schema transform or
-the notebook. See the `semantic-transformers` repository for details on adding
-support for a new instrument.
+the notebook. For details see
+[Adding a parser](https://github.com/semantic-dataspace/semantic-transformers/blob/main/docs/2_adding-a-parser.md)
+and
+[Mapping profiles](https://github.com/semantic-dataspace/semantic-transformers/blob/main/docs/4_mapping-profiles.md).
 
 ---
 

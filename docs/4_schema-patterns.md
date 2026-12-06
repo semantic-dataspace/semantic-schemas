@@ -90,6 +90,7 @@ resolved correctly.
 | Base schema | Extending schema | What was added |
 |---|---|---|
 | `simulation/generic/PMDCo/` | `simulation/model-calibration/PMDCo/` | `model_type` enum, embedded parameter nodes |
+| `dataset/generic/DCAT/` | `dataset/timeseries/CSVW/` | CSVW table schema with one described column per data column |
 
 ---
 
@@ -205,6 +206,7 @@ the automatic `@context` merging described in section 1 applies only to
 | Depending schema | Relied-upon schema | What it delegates |
 |---|---|---|
 | `specimen/PMDCo/` | `chemical-composition/PMDCo/` | Full element-fraction sub-graph |
+| `characterization/nanoindentation/PMDCo/` | `dataset/timeseries/CSVW/` | The load-displacement dataset and its column descriptions (property `has_dataset`). Its own transform writes the dataset node with `conforms_to` set to the CSVW schema, so no second transform is needed |
 
 ### Embedded sub-objects vs. schema composition
 

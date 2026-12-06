@@ -4,6 +4,17 @@ An LLM (such as Claude) can draft all the files for a new schema in one
 focused session. This guide walks through the exact prompts and shows what
 to verify at each step.
 
+> **Tabular measurement data needs no new schema.** For a file that is a
+> table of measurements (a time series, a curve, a sensor log), use the
+> [`dataset/timeseries/CSVW`](../schemas/dataset/timeseries/CSVW/README.md)
+> schema and describe the file layout with a mapping profile in
+> semantic-transformers; see its
+> [Mapping profiles](https://github.com/semantic-dataspace/semantic-transformers/blob/main/docs/4_mapping-profiles.md)
+> guide, which includes rules for AI assistants. Create a new schema only when
+> the dataset needs fixed metadata next to the columns, and then extend
+> `dataset/timeseries/CSVW` (see
+> [Tabular data](3_schema-format.md#tabular-data-time-series-curves)).
+
 The complete set of files produced is:
 
 ```text

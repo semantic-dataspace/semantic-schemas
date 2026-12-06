@@ -47,27 +47,26 @@ def _resolve_context(schema_dir: Path) -> dict:
     Return the effective @context for a schema, merging allOf $ref contexts.
 
     Schemas that compose with a base schema via allOf carry only their own
-    additions in @context.  This function follows one level of $ref and merges
-    the base context first so that field names defined in the base are resolved.
-    The extending schema's own mappings take precedence on conflict.
+    additions in @context. Base contexts are merged transitively (A extends B
+    extends C), mirroring scripts/convert_to_json.py, so that field names
+    defined anywhere up the chain are resolved. Nearer schemas win on key
+    conflicts.
     """
-    specs_dir = schema_dir / "specs"
-    raw = yaml.safe_load((specs_dir / "schema.oold.yaml").read_text())
-    own_context = dict(raw.get("@context", {}))
+    return _merged_context(schema_dir / "specs" / "schema.oold.yaml", frozenset())
 
+
+def _merged_context(yaml_path: Path, visited: frozenset) -> dict:
+    yaml_path = yaml_path.resolve()
+    if yaml_path in visited or not yaml_path.exists():
+        return {}
+    raw = yaml.safe_load(yaml_path.read_text())
     base_context: dict = {}
     for entry in raw.get("allOf", []):
         ref = entry.get("$ref", "")
-        if not ref:
-            continue
-        ref_path = (specs_dir / ref).resolve()
-        if not ref_path.exists():
-            continue
-        ref_raw = yaml.safe_load(ref_path.read_text())
-        base_context.update(ref_raw.get("@context", {}))
-
-    # own_context wins over base on key conflicts
-    return {**base_context, **own_context}
+        if ref and not ref.startswith("http"):
+            base_context.update(_merged_context(yaml_path.parent / ref, visited | {yaml_path}))
+    # own context wins over base on key conflicts
+    return {**base_context, **dict(raw.get("@context", {}))}
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Timeseries Dataset (Simplified Input)",
+  "description": "Simplified input for a dataset k-item that carries tabular measurement data (time series, curve, line scan). Each column is annotated with what it measures and its unit. The numeric values stay in the attached file or dataframe; only the column annotations go into the knowledge graph.",
+  "type": "object",
+  "required": ["dataset_name"],
+  "additionalProperties": false,
+  "properties": {
+    "dataset_name": {
+      "title": "Dataset Name",
+      "description": "Human-readable name for this dataset (rdfs:label).",
+      "type": "string"
+    },
+    "dataset_id": {
+      "title": "Dataset ID",
+      "description": "Node identifier. Derived from dataset_name when omitted.",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "description": "Free-text description of the dataset.",
+      "type": "string"
+    },
+    "keywords": {
+      "title": "Keywords",
+      "description": "Keywords or tags for the dataset.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "format": {
+      "title": "Format",
+      "description": "File format or export template, e.g. 'ZwickRoell testXpert III TXT' or 'CSV'.",
+      "type": "string"
+    },
+    "source_file": {
+      "title": "Source File",
+      "description": "Name of the original instrument or export file.",
+      "type": "string"
+    },
+    "created": {
+      "title": "Created",
+      "description": "Date the data was recorded (YYYY-MM-DD).",
+      "type": "string",
+      "format": "date"
+    },
+    "columns": {
+      "title": "Columns",
+      "description": "Semantic annotations for the columns of the data. Columns without an entry are kept in the data but not described in the graph.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Column Name",
+            "description": "Column header exactly as it appears in the data.",
+            "type": "string"
+          },
+          "property_iri": {
+            "title": "Measured Quality Class IRI",
+            "description": "Ontology class of the quality the column measures (e.g. a TTO, PMDCo or EMMO class). The column is linked to a node of this class via obo:IAO_0000136 (is about). QUDT quantity-kind IRIs given here are moved to quantity_kind automatically.",
+            "type": "string",
+            "format": "uri"
+          },
+          "quantity_kind": {
+            "title": "Quantity Kind IRI",
+            "description": "QUDT quantity kind, e.g. http://qudt.org/vocab/quantitykind/Force.",
+            "type": "string",
+            "format": "uri"
+          },
+          "unit_iri": {
+            "title": "Unit IRI",
+            "description": "QUDT unit IRI for the column values, e.g. http://qudt.org/vocab/unit/N.",
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "dataset_name": "tensile_test_001",
+      "format": "ZwickRoell testXpert III TXT",
+      "source_file": "tensile_test_001.TXT",
+      "columns": [
+        {
+          "name": "Standardkraft",
+          "quantity_kind": "http://qudt.org/vocab/quantitykind/Force",
+          "unit_iri": "http://qudt.org/vocab/unit/N"
+        },
+        {
+          "name": "Standardweg",
+          "property_iri": "https://w3id.org/pmd/tto/TTO_0000005",
+          "quantity_kind": "http://qudt.org/vocab/quantitykind/Displacement",
+          "unit_iri": "http://qudt.org/vocab/unit/MilliM"
+        }
+      ]
+    }
+  ]
+}

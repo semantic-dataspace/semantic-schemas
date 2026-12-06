@@ -1,0 +1,47 @@
+{
+  "test_name": "Specimen 1, Indent #001",
+  "specimen_iri": "https://example.org/knowledge/specimen/specimen-1",
+  "description": "Indent #1 at grid position (0.00, 0.00) mm.",
+  "test_date": "2026-02-26T10:15:33Z",
+  "indent_index": 1,
+  "x_position": 0.0,
+  "y_position": 0.0,
+  "analysis_warnings": "hc out of calibrated range [42 nm, 593 nm]",
+  "results": [
+    {
+      "name": "Hardness HIT",
+      "value": 1.45,
+      "unit": "GPa"
+    },
+    {
+      "name": "Indentation Modulus EIT",
+      "value": 78.3,
+      "unit": "GPa"
+    },
+    {
+      "name": "Maximum Depth hmax",
+      "value": 1980,
+      "unit": "nm"
+    },
+    {
+      "name": "Contact Stiffness S",
+      "value": 0.215,
+      "unit": "mN/um"
+    }
+  ],
+  "format": "Anton Paar NHT TXT",
+  "columns": [
+    {
+      "name": "Fn (mN)",
+      "property_iri": "https://w3id.org/emmo/domain/nanoindentation#EMMO_9a42c0cf-f0b5-52cd-b56d-5aa83d63688b",
+      "quantity_kind": "http://qudt.org/vocab/quantitykind/Force",
+      "unit_iri": "http://qudt.org/vocab/unit/MilliN"
+    },
+    {
+      "name": "Pd (um)",
+      "property_iri": "https://w3id.org/emmo/domain/nanoindentation#EMMO_ef4c77a5-c561-5edc-8bac-456c20e02ed1",
+      "quantity_kind": "http://qudt.org/vocab/quantitykind/Length",
+      "unit_iri": "http://qudt.org/vocab/unit/MicroM"
+    }
+  ]
+}

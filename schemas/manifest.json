@@ -9,6 +9,13 @@
       "shapePath": "schemas/characterization/generic/PMDCo/specs/shape.ttl"
     },
     {
+      "path": "schemas/characterization/nanoindentation/PMDCo/specs/schema.oold.yaml",
+      "group": "characterization",
+      "maturity": "draft",
+      "version": "0.1.0",
+      "shapePath": "schemas/characterization/nanoindentation/PMDCo/specs/shape.ttl"
+    },
+    {
       "path": "schemas/characterization/tensile-test/PMDCo/specs/schema.oold.yaml",
       "group": "characterization",
       "maturity": "draft",
@@ -54,8 +61,15 @@
       "path": "schemas/dataset/generic/DCAT/specs/schema.oold.yaml",
       "group": "dataset",
       "maturity": "draft",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "shapePath": "schemas/dataset/generic/DCAT/specs/shape.ttl"
+    },
+    {
+      "path": "schemas/dataset/timeseries/CSVW/specs/schema.oold.yaml",
+      "group": "dataset",
+      "maturity": "draft",
+      "version": "0.2.0",
+      "shapePath": "schemas/dataset/timeseries/CSVW/specs/shape.ttl"
     },
     {
       "path": "schemas/expertise/VIVO/specs/schema.oold.yaml",

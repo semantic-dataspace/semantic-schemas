@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`dataset/timeseries/CSVW/` v0.2.0**: schema for tabular measurement data
+  (time series, curves, line scans). Extends `dataset/generic/DCAT`; the
+  dataset is also a `csvw:Table` and an IAO data set (`obo:IAO_0000100`)
+  whose `csvw:tableSchema` lists one
+  `csvw:Column` per described column, with `csvw:name`, QUDT quantity kind
+  (`qudt:hasQuantityKind`), QUDT unit (`qudt:hasUnit`) and, optionally, the
+  ontology class of the measured quality via `obo:IAO_0000136` (is about).
+  Measurement schemas include it for their data. Supersedes
+  `dataset/timeseries/generic` v0.1.0, which was only on the unmerged branch
+  `dataset-timeseries-generic-v0.1.0`; its simplified input is still accepted.
+- **`characterization/nanoindentation/PMDCo/` v0.1.0**: one indent following
+  the PMDCo measurement pattern, like `characterization/tensile-test/PMDCo`.
+  The indentation (OBI assay, `chameo:Nanoindentation`) realizes an evaluant
+  role on the specimen; its specified outputs are the per-indent results
+  (measurement datum, quality typed with a DSMS nanoindentation class, scalar
+  value specification) and the load-displacement data as a dataset that
+  conforms to `dataset/timeseries/CSVW`. Declares the Anton Paar NHT parser
+  in `x-transformers`. Replaces `dataset/nanoindentation/PMDCo`, which was
+  never on `main` (v0.1.0 on the `kiran` branch).
+- `schemas/vocabulary/dsms-nanoindentation.ttl`: DSMS classes for the
+  per-indent nanoindentation results, named after ISO 14577.
+- `no-local-paths` pre-commit hook, also run in CI: rejects absolute
+  local paths (home directories, temporary and system folders, Windows
+  drive paths) and `file://` IRIs in any text file, including notebook outputs, so
+  no user name or folder layout of a developer's machine is published.
+
+### Fixed
+
+- **`dataset/generic/DCAT/` v0.1.2**: the shape accepts every date datatype
+  DCAT 3 allows for `created` and `modified` (`xsd:date`, `xsd:dateTime`,
+  `xsd:gYear`, `xsd:gYearMonth`), not only `xsd:date`.
+- `simulation/generic/PMDCo` workflow notebook: its stored outputs showed
+  node IRIs built from the local folder path (the schema has no `@base`).
+  The notebook now passes `base="https://example.org/"` to `to_graph()`.
+
 ## [0.8.0] - 2026-07-21
 
 ### Added
@@ -384,7 +423,7 @@ schema CHANGELOGs for the exact old → new IRI mapping).
 - Replaced absolute schema directory paths in notebook outputs with relative
   paths (last three path components, e.g. `characterization/step/PMDCo`)
 - Fixed stale cell outputs across all 14 notebooks that contained
-  `/root/semantic-dataspace/...` absolute paths from the development machine
+  absolute paths from the development machine
 - Added `base` parameter to `Schema.parse()` and `Schema.to_graph()` so
   callers can supply a custom base IRI for relative node identifiers; schemas
   without a built-in `@base` (e.g. specimen) no longer produce `file://`
@@ -465,7 +504,7 @@ schema CHANGELOGs for the exact old → new IRI mapping).
 
 - Python 3.10+
 
-## [Unreleased]
+## Roadmap
 
 ### Planned
 

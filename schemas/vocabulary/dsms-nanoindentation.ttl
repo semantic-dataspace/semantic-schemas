@@ -1,0 +1,178 @@
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix obo:    <http://purl.obolibrary.org/obo/> .
+@prefix dnano:  <https://w3id.org/dsms/nanoindentation/> .
+
+# =============================================================================
+# DSMS Nanoindentation controlled vocabulary
+#
+# Vocabulary service namespace : nanoindentation  (or dsms-nanoindentation)
+# Use-cases served             : nanoindentation, all
+#
+# All quality class IRIs: https://w3id.org/dsms/nanoindentation/
+# Not yet in EMMO nanoindentation or PMDCo; propose upstream when stable.
+#
+# Labels MUST match strings used in schemas and parsers exactly.
+# Change a label only in concert with all consuming schemas and notebooks.
+#
+# Result names follow ISO 14577-1 (instrumented indentation test).
+#
+# Sections:
+#   1. Per-indent result classes       (characterization/nanoindentation/PMDCo)
+#
+# Classes for session-level aggregates (mean, standard deviation over all
+# indents of a session) will be added together with a session schema.
+# =============================================================================
+
+# =============================================================================
+# 1. Per-indent result classes
+# =============================================================================
+
+# ── Mechanical response ──────────────────────────────────────────────────────
+
+dnano:HardnessHIT
+    a owl:Class ;
+    rdfs:label "Hardness HIT"@en ;
+    skos:altLabel "HIT"@en ;
+    skos:definition "Indentation hardness per ISO 14577: Fmax / Ap. Units: GPa."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:IndentationModulusEIT
+    a owl:Class ;
+    rdfs:label "Indentation Modulus EIT"@en ;
+    skos:altLabel "EIT"@en ;
+    skos:definition "Indentation modulus of the test piece per ISO 14577-1, from the reduced modulus Er with the Poisson's ratios and the modulus of the indenter (Oliver-Pharr analysis of the unloading curve). Units: GPa."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:PlaneStrainModulusEStar
+    a owl:Class ;
+    rdfs:label "Plane Strain Modulus E*"@en ;
+    skos:altLabel "E*"@en ;
+    skos:definition "Plane strain modulus of the test piece per ISO 14577-1: EIT / (1 - νs²), with νs the Poisson's ratio of the test piece. Units: GPa."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:ReducedModulusEr
+    a owl:Class ;
+    rdfs:label "Reduced Modulus Er"@en ;
+    skos:altLabel "Er"@en ;
+    skos:definition "Reduced modulus of the indentation contact per ISO 14577-1: the combined elastic modulus of indenter and test piece, from the contact stiffness S and the projected contact area Ap. Units: GPa."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:VickersHVIT
+    a owl:Class ;
+    rdfs:label "Vickers Equivalent HVIT"@en ;
+    skos:altLabel "HVIT"@en ;
+    skos:definition "HIT converted to Vickers scale via geometric equivalence factor. Dimensionless (HV)."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+# ── Force / depth geometry ───────────────────────────────────────────────────
+
+dnano:MaximumForceFmax
+    a owl:Class ;
+    rdfs:label "Maximum Force Fmax"@en ;
+    skos:altLabel "Fmax"@en ;
+    skos:definition "Peak applied force at maximum indentation depth. Units: mN."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:MaximumDepthhmax
+    a owl:Class ;
+    rdfs:label "Maximum Depth hmax"@en ;
+    skos:altLabel "hmax"@en ;
+    skos:definition "Total indentation depth at maximum applied force (elastic + plastic). Units: µm."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:ContactDepthhc
+    a owl:Class ;
+    rdfs:label "Contact Depth hc"@en ;
+    skos:altLabel "hc"@en ;
+    skos:definition "Depth of indenter-specimen contact at maximum force (Oliver-Pharr). Units: µm."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:ResidualDepthhR
+    a owl:Class ;
+    rdfs:label "Residual Depth hr"@en ;
+    skos:altLabel "hr"@en ;
+    skos:definition "Depth of residual impression after full unloading. Units: µm."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:PlasticDepthhp
+    a owl:Class ;
+    rdfs:label "Plastic Depth hp"@en ;
+    skos:altLabel "hp"@en ;
+    skos:definition "Irrecoverable (plastic) component of indentation depth. Units: µm."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:ContactStiffnessS
+    a owl:Class ;
+    rdfs:label "Contact Stiffness S"@en ;
+    skos:altLabel "S"@en ;
+    skos:definition "Slope of unloading curve at maximum depth (dF/dh). Units: mN/µm."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:ProjectedContactAreaAp
+    a owl:Class ;
+    rdfs:label "Projected Contact Area Ap"@en ;
+    skos:altLabel "Ap"@en ;
+    skos:definition "Projected contact area at maximum force, from hc via tip area function. Units: µm²."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+# ── Work / energy ────────────────────────────────────────────────────────────
+
+dnano:ElasticWorkWelast
+    a owl:Class ;
+    rdfs:label "Elastic Work Welast"@en ;
+    skos:altLabel "Welast"@en ;
+    skos:definition "Recoverable (elastic) work: area between loading and unloading curves. Units: µJ."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:PlasticWorkWplast
+    a owl:Class ;
+    rdfs:label "Plastic Work Wplast"@en ;
+    skos:altLabel "Wplast"@en ;
+    skos:definition "Irrecoverable (plastic) work during indentation. Units: µJ."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:TotalWorkWtotal
+    a owl:Class ;
+    rdfs:label "Total Work Wtotal"@en ;
+    skos:altLabel "Wtotal"@en ;
+    skos:definition "Total work during indentation (Welast + Wplast). Units: µJ."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+# ── Derived ratios / model parameters ────────────────────────────────────────
+
+dnano:ElasticWorkRatioNIT
+    a owl:Class ;
+    rdfs:label "Elastic Work Ratio nIT"@en ;
+    skos:altLabel "nIT"@en ;
+    skos:definition "Welast / Wtotal, the elastic recovery index. Units: %."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:ReverseIndentationRatioRIT
+    a owl:Class ;
+    rdfs:label "Reverse Indentation Ratio RIT"@en ;
+    skos:altLabel "RIT"@en ;
+    skos:definition "Ratio characterising reverse deformation on unloading. Units: %."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:LoadingExponentM
+    a owl:Class ;
+    rdfs:label "Loading Exponent m"@en ;
+    skos:altLabel "m"@en ;
+    skos:definition "Exponent in power-law fit F = C·hᵐ to loading segment (Oliver-Pharr). Dimensionless."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:GeometryFactorEpsilon
+    a owl:Class ;
+    rdfs:label "Geometry Factor Epsilon"@en ;
+    skos:altLabel "ε"@en ;
+    skos:definition "Correction factor ε relating hc to compliance (≈ 0.75 Berkovich). Dimensionless."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
+
+dnano:FitQualityR2
+    a owl:Class ;
+    rdfs:label "Fit Quality R2"@en ;
+    skos:altLabel "R²"@en ;
+    skos:definition "Coefficient of determination for power-law fit to unloading segment. Dimensionless."@en ;
+    rdfs:subClassOf obo:BFO_0000019 .
