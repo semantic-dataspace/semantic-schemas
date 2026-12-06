@@ -65,9 +65,9 @@
   $dnano := "https://w3id.org/dsms/nanoindentation/";
   $qualityMap := {
     "Hardness HIT":                  $dnano & "HardnessHIT",
-    "Elastic Modulus EIT":           $dnano & "ElasticModulusEIT",
-    "Reduced Modulus E*":            $dnano & "ReducedModulusE",
-    "Indentation Modulus Er":        $dnano & "IndentationModulusEr",
+    "Indentation Modulus EIT":       $dnano & "IndentationModulusEIT",
+    "Plane Strain Modulus E*":       $dnano & "PlaneStrainModulusEStar",
+    "Reduced Modulus Er":            $dnano & "ReducedModulusEr",
     "Vickers Equivalent HVIT":       $dnano & "VickersHVIT",
     "Maximum Force Fmax":            $dnano & "MaximumForceFmax",
     "Maximum Depth hmax":            $dnano & "MaximumDepthhmax",

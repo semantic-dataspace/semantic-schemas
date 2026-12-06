@@ -72,7 +72,7 @@ Copy [`docs/example.input.json`](docs/example.input.json) and fill in your value
 
 Result names from the
 [DSMS nanoindentation vocabulary](../../../vocabulary/dsms-nanoindentation.ttl)
-(`Hardness HIT`, `Elastic Modulus EIT`, `Maximum Depth hmax`, ...) are mapped
+(`Hardness HIT`, `Indentation Modulus EIT`, `Maximum Depth hmax`, ...) are mapped
 to their class IRIs by the transform. Other names are passed through as
 labels; a DSMS instance resolves them via its vocabulary service.
 

@@ -104,9 +104,9 @@
             "type": "string",
             "examples": [
               "Hardness HIT",
-              "Elastic Modulus EIT",
-              "Reduced Modulus E*",
-              "Indentation Modulus Er",
+              "Indentation Modulus EIT",
+              "Plane Strain Modulus E*",
+              "Reduced Modulus Er",
               "Vickers Equivalent HVIT",
               "Maximum Force Fmax",
               "Maximum Depth hmax",
@@ -163,7 +163,7 @@
       "specimen_iri": "https://example.org/knowledge/specimen/aa2618-set-2",
       "results": [
         { "name": "Hardness HIT",          "value": 1.9556,  "unit": "GPa" },
-        { "name": "Elastic Modulus EIT",   "value": 91.983,  "unit": "GPa" },
+        { "name": "Indentation Modulus EIT",   "value": 91.983,  "unit": "GPa" },
         { "name": "Maximum Depth hmax",    "value": 1.00,    "unit": "um"  },
         { "name": "Maximum Force Fmax",    "value": 46.35,   "unit": "mN"  },
         { "name": "Contact Depth hc",      "value": 0.94,    "unit": "um"  },
