@@ -29,6 +29,8 @@ schemas/                       # Schema library
       docs/
         example.input.json     # Ready-to-edit example (start here)
         *.ipynb                # Step-by-step workflow notebook
+  vocabulary/                  # Controlled vocabularies (.ttl) for terms that no
+                               # ontology defines yet, e.g. result classes
 templates/
   schema.oold.yaml             # Blank template for writing a new schema
 docs/

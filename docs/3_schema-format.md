@@ -207,6 +207,23 @@ schemas/
 Composite schemas (those that reference other schemas via `$ref`) follow the
 same rule: their position in the tree signals their role, not a special name.
 
+### Controlled vocabularies
+
+`schemas/vocabulary/` holds Turtle files with classes that no upstream
+ontology defines yet, for example the per-indent result classes of
+nanoindentation (`dsms-nanoindentation.ttl`, namespace
+`https://w3id.org/dsms/nanoindentation/`). A schema's transform maps its
+result names to these classes. Rules:
+
+- Every class has an `rdfs:label` and a `skos:definition`; names follow the
+  relevant standard (e.g. ISO 14577 for indentation).
+- Labels match the names used by the schema transforms and parsers exactly,
+  and the vocabulary service used by `x-vocabulary` fields.
+- A file contains only classes used by schemas on `main`; classes for a
+  planned schema come with that schema.
+- Propose stable classes upstream (PMDCo, EMMO, ...) and then map or
+  deprecate the local class.
+
 ---
 
 ## Leaf folder contents
@@ -262,6 +279,10 @@ Each schema is versioned independently using [Semantic Versioning](https://semve
 - **MAJOR**: breaking changes: renamed or removed fields, incompatible graph structure.
 - **MINOR**: backwards-compatible additions: new optional fields, new conditions.
 - **PATCH**: corrections that do not affect the graph: typos, description fixes, example updates.
+
+While a schema is below 1.0.0 (`x-maturity: draft`), a breaking change may
+bump the **minor** version instead (e.g. 0.1.0 → 0.2.0), as in SemVer 0.x.
+List it as **Breaking** in the CHANGELOG.
 
 The version is declared in `x-schema-version` inside `schema.oold.yaml` and recorded in the
 schema's `CHANGELOG.md`. The repository also carries a global version (`pyproject.toml`, repo tag)

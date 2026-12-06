@@ -44,12 +44,8 @@ classes the way PMDCo/IAO do.
   name, QUDT unit and quantity kind IRIs, and rejects QUDT quantity kinds used
   as `rdf:type`.
 - `README.md` with the sources of the pattern, `CHANGELOG.md`, generated JSON,
-  catalog and manifest entries.
-
-### Unchanged
-
-- Units stay on `qudt:hasUnit`, which PMDCo declares a sub-property of
-  `obo:IAO_0000039`.
+  catalog and manifest entries. Units stay on `qudt:hasUnit`, which PMDCo
+  declares a sub-property of `obo:IAO_0000039`.
 
 ---
 
