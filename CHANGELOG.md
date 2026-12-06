@@ -35,6 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drive paths) and `file://` IRIs in any text file, including notebook outputs, so
   no user name or folder layout of a developer's machine is published.
 
+### Changed
+
+- A package release tag (`vX.Y.Z`) now also creates the GitHub release, with
+  the version's section of this changelog and the merged pull requests as
+  notes, and the built files attached. Release branches (`release/*`) run the
+  checks and build the package. See "Releasing the package" in CONTRIBUTING.md.
+
 ### Fixed
 
 - **`dataset/generic/DCAT/` v0.1.2**: the shape accepts every date datatype
